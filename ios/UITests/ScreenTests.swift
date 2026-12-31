@@ -61,6 +61,6 @@ final class ScreenTests: XCTestCase {
         tool("Memlar"); sleep(2); shot("memlar"); tap("Tasdiqlash"); tool("Musiqa"); sleep(2); shot("musiqa"); tap("Trendlar"); sleep(6); shot("trendlar"); tap("Yopish")
         tool("Matn"); sleep(2); shot("matn_panel"); tap("Tasdiqlash"); sleep(1); tool("Uslub"); sleep(2); shot("uslub"); tap("Tasdiqlash")
         app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.84)).tap(); sleep(1)
-        for x in ["Format", "Uslublar", "Kollaj", "Subtitr"] { tool(x); sleep(1); shot("panel_\(x)"); tap("Tasdiqlash") }
+        for x in ["Subtitr", "Uslublar", "Format", "Kollaj"] { tool(x); sleep(1); shot("panel_\(x)"); tap("Tasdiqlash") }
     }
 }

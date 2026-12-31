@@ -39,6 +39,8 @@
 - Xromakey standart sezgirligi 0.3 → 0.2: oq rang qisman o‘chib ketmaydi.
 
 ## iOS (1.0.3) holati
-- Yadro: 14 ta sinov o‘tdi (Linux, Swift 6.0.3): 78 shablon, avtomontaj 450 kadr, 70 marta bekor qilish, SRT/VTT, saqlash, ritm, ovoz pasayishi, cheklagich.
-- Ilova kodi: Apple API imzolarining qo‘lda yozilgan nusxasiga qarshi tur tekshiruvidan 0 xato bilan o‘tdi. Bu haqiqiy SDK bilan yig‘ish o‘rnini bosmaydi.
-- Hali qilinmagan: Xcode’da yig‘ish, simulyator va iPhone sinovi, IPA, TestFlight. Buning uchun Mac muhiti va Apple hisobi kerak.
+- Yadro: 14 ta sinov o‘tdi (Linux va macOS).
+- Xcode’da (GitHub macOS serveri) xatosiz yig‘ildi, imzosiz IPA chiqdi.
+- Simulyatorda 9 ta dvigatel sinovi o‘tdi: 15 s = 450 kadr (30 k/s), 24 va 60 k/s, 78 shablon, 24 o‘tish, effektlar, matn, PiP, memlar, teskari, sekin, tezlik egri chizig‘i, kollaj, 10 ovoz effekti, stabilizatsiya (titroq 2.7 marta kam), yo‘qolgan fayl.
+- Ekran sinovlari: bosh sahifa, shablonlar, montaj, rang, kesish, eksport va Foto’ga saqlash, galereyadan avtomontaj, boshqa variant, memlar, musiqa, trendlar, matn, uslub.
+- Tekshirilmagan: haqiqiy iPhone, mikrofon, nutqdan subtitr, odam foni, yuzni yashirish, 4K tezligi, TestFlight.
