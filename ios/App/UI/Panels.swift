@@ -94,7 +94,7 @@ struct PanelHost: View {
             row { Primary(tr("Shu kadr", "Этот кадр")) { let t = m.t; m.mutate { $0.edit(live: true) { $0.coverUs = t } } }; if m.p.coverUs >= 0 { Ghost(tr("Olib tashlash", "Убрать")) { m.mutate { $0.edit(live: true) { $0.coverUs = -1 } } } } }
         }
         case .beat: box(tr("Musiqa ritmi", "Ритм музыки"), cancel: false) { beat }
-        case .subs: box(tr("Subtitrlar", "Субтитры"), 320, cancel: false) { subs }
+        case .subs: box(tr("Subtitrlar", "Субтитры"), 290, cancel: false) { subs }
         case .subAuto: box(tr("Nutqdan subtitr", "Субтитры из речи"), cancel: false) {
             let g = SpeechSubs.languages[lang], ok = SpeechSubs.ready(g)
             Label2(tr("Nutq telefonning o‘zida matnga aylanadi, ovoz hech qayerga yuborilmaydi.", "Речь распознаётся на телефоне, звук никуда не отправляется."))
@@ -125,7 +125,7 @@ struct PanelHost: View {
             row { Ghost(tr("Telefondan rasm yoki PNG stiker", "Фото или PNG-стикер с телефона"), icon: "photo") { m.addLayer { $0.scale = 0.8 } } }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 50))], spacing: 2) { ForEach(Array(Art.emojis.enumerated()), id: \.offset) { _, e in Button { if edit { m.mutate { $0.editLayer { $0.text = e } }; m.panel = nil } else { m.addSticker(e) } } label: { Text(e).font(.system(size: 30)).frame(width: 50, height: 50) } } }.padding(.horizontal, 12)
         }
-        case .meme: box(tr("Memlar", "Мемы"), 360, cancel: false) {
+        case .meme: box(tr("Memlar", "Мемы"), 290, cancel: false) {
             row { Ghost(tr("O‘z mem videongiz (yashil fon avtomatik olinadi)", "Своё мем-видео (зелёный фон уберётся сам)"), icon: "video.badge.plus") { m.addMemeVideo() } }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) { ForEach(Meme.all) { q in MemeCell(q: q) { m.addMeme(q) } } }.padding(.horizontal, 12)
         }

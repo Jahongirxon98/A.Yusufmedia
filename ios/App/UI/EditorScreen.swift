@@ -38,7 +38,8 @@ struct EditorScreen: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity).padding(.horizontal, 6)
 
             Transport(m: m, pl: m.player)
-            Timeline(m: m, pl: m.player).frame(height: m.panel == nil ? 206 : 100)
+            // Klaviatura ochilganda joy videoga qoladi
+            if m.panel != .text { Timeline(m: m, pl: m.player).frame(height: m.panel == nil ? 206 : 100) }
             if let x = m.panel { PanelHost(m: m, x: x).background(C.panel.ignoresSafeArea(edges: .bottom)) } else { tools.background(C.panel.ignoresSafeArea(edges: .bottom)) }
         }
         .background(C.bg.ignoresSafeArea())

@@ -42,6 +42,7 @@ struct Timeline: View {
                 Rectangle().fill(Color.white).frame(width: 2).position(x: mid, y: g.size.height / 2).allowsHitTesting(false)
             }
             .contentShape(Rectangle())
+            .onTapGesture { if m.panel == nil { m.mutate { $0.done() }; m.select(.none) } }
             .simultaneousGesture(scrub)
             .simultaneousGesture(MagnifyGesture().onChanged { v in pps = min(400, max(6, pps * v.magnification / pinch)); pinch = v.magnification }.onEnded { _ in pinch = 1 })
         }

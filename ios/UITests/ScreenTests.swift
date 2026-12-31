@@ -60,6 +60,7 @@ final class ScreenTests: XCTestCase {
         tap("Boshqa variant"); sleep(6); shot("avto_variant"); tap("Tahrirlash"); sleep(4); shot("avto_tahrir")
         tool("Memlar"); sleep(2); shot("memlar"); tap("Tasdiqlash"); tool("Musiqa"); sleep(2); shot("musiqa"); tap("Trendlar"); sleep(6); shot("trendlar"); tap("Yopish")
         tool("Matn"); sleep(2); shot("matn_panel"); tap("Tasdiqlash"); sleep(1); tool("Uslub"); sleep(2); shot("uslub"); tap("Tasdiqlash")
-        for x in ["Format", "Uslublar", "Kollaj", "Subtitr"] { app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.62)).tap(); tool(x); sleep(1); shot("panel_\(x)"); tap("Tasdiqlash") }
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.84)).tap(); sleep(1)
+        for x in ["Format", "Uslublar", "Kollaj", "Subtitr"] { tool(x); sleep(1); shot("panel_\(x)"); tap("Tasdiqlash") }
     }
 }
