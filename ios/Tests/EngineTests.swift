@@ -77,6 +77,9 @@ final class EngineTests: XCTestCase {
         let c = Sample.clips(1)[0]
         for f in Looks.effects.dropFirst() { var p = project([c]); p.clips[0].effect = f.id; p.clips[0].fill = true; let i = try await Composer.still(p, at: second, short: 360); XCTAssertNotNil(i); save(i, "effekt_\(f.id)") }
         var p = project([c]); p.clips[0].filter = "mono"; p.clips[0].fill = true; let q = px(try await Composer.still(p, at: second, short: 360)!, 0.5, 0.4); XCTAssertLessThan(abs(q[0] - q[2]), 8)
+        // VHS kadrni qoraytirmasligi kerak
+        func lum(_ e: String) async throws -> Int { var k = project([c]); k.clips[0].effect = e; k.clips[0].fill = true; let i = try await Composer.still(k, at: second, short: 360)!; return Analyzer.gray(i).reduce(0) { $0 + Int($1) } / 2304 }
+        let l0 = try await lum("none"); for e in ["vhs", "grain", "shake"] { let l = try await lum(e); XCTAssertLessThan(abs(l - l0), 25, e) }
         p = project([c]); p.bgBlur = false; p.clips[0].cropB = 0.4; save(try await Composer.still(p, at: second, short: 360), "kesish")
     }
     func testLayers() async throws {

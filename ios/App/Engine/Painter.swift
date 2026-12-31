@@ -248,7 +248,9 @@ final class Painter {
         }
         f.inputImage = i
         f.backgroundImage = b
-        return (f.outputImage ?? b).cropped(to: b.extent)
+        let o = (f.outputImage ?? b).cropped(to: b.extent)
+        // Qo‘shishda alfa ham qo‘shilib 1 dan oshadi va keyingi filtrlar kadrni qoraytiradi
+        return id == "addition" ? o.settingAlphaOne(in: b.extent) : o
     }
 
     /// Kulrang shovqin (0…1); har kadrda boshqacha.

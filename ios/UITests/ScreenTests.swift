@@ -44,10 +44,11 @@ final class ScreenTests: XCTestCase {
     func testAvto() {
         app.launch(); tap("O‘zbekcha")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Avtomontaj'")).firstMatch.tap()
-        sleep(5); shot("galereya")
-        let im = app.images.matching(NSPredicate(format: "label CONTAINS[c] 'photo' OR label CONTAINS[c] 'surat' OR label CONTAINS[c] 'rasm'"))
-        XCTAssertTrue(im.firstMatch.waitForExistence(timeout: 20)); let n = min(4, im.count)
-        for i in 0..<n { im.element(boundBy: i).tap() }
+        let im = app.images.matching(NSPredicate(format: "label BEGINSWITH[c] 'photo,' OR label BEGINSWITH[c] 'video,' OR identifier BEGINSWITH 'PXGGridLayout'"))
+        let ok = im.firstMatch.waitForExistence(timeout: 150); shot("galereya"); if !ok { print(app.debugDescription) }
+        XCTAssertTrue(ok); let n = min(4, im.count)
+        for i in 0..<n { im.element(boundBy: i).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        sleep(1)
         shot("galereya2")
         for x in ["Add", "Qo‘shish", "Done", "Добавить"] { let b = app.buttons[x].firstMatch; if b.exists, b.isHittable { b.tap(); break } }
         XCTAssertTrue(app.buttons["Davom etish"].waitForExistence(timeout: 20)); sleep(4); shot("tanlangan")
