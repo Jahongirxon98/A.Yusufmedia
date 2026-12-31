@@ -1,0 +1,1608 @@
+{
+ "schemaVersion": 1,
+ "defaultAspect": "9:16",
+ "weightPolicy": "repeat_to_asset_count_then_normalize",
+ "categories": [
+  {
+   "id": "pro",
+   "title": {
+    "uz": "Zo‘r",
+    "ru": "Топ"
+   }
+  },
+  {
+   "id": "meme",
+   "title": {
+    "uz": "Memlar",
+    "ru": "Мемы"
+   }
+  }
+ ],
+ "templates": [
+  {
+   "id": "pro-01",
+   "category": "pro",
+   "title": {
+    "uz": "Kino treyler",
+    "ru": "Кинотрейлер"
+   },
+   "durationSeconds": 30,
+   "suggestedAssets": 9,
+   "weights": [
+    4,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    2,
+    5
+   ],
+   "transition": "from_black",
+   "color": "cinema",
+   "motion": "zoom_in",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "from_black",
+    "cut",
+    "flash",
+    "cut"
+   ],
+   "colors": [
+    "cinema",
+    "cinema",
+    "noir"
+   ],
+   "motions": [
+    "zoom_in",
+    "pan",
+    "punch",
+    "zoom_out"
+   ],
+   "music": "epik",
+   "beat": true,
+   "effects": [
+    "bars"
+   ],
+   "titles": [
+    {
+     "uz": "BIR HIKOYA",
+     "ru": "ОДНА ИСТОРИЯ",
+     "at": 0,
+     "len": 3,
+     "y": 0.5,
+     "scale": 1.5,
+     "style": 9,
+     "anim": "fade"
+    },
+    {
+     "uz": "BIR IMKONIYAT",
+     "ru": "ОДИН ШАНС",
+     "at": 0.4,
+     "len": 2.5,
+     "y": 0.5,
+     "scale": 1.5,
+     "style": 9,
+     "anim": "fade"
+    },
+    {
+     "uz": "TEZ KUNDA",
+     "ru": "СКОРО",
+     "at": 0.86,
+     "len": 3.5,
+     "y": 0.5,
+     "scale": 2,
+     "style": 9,
+     "anim": "fade"
+    }
+   ],
+   "cover": 2
+  },
+  {
+   "id": "pro-02",
+   "category": "pro",
+   "title": {
+    "uz": "Zarbga mos",
+    "ru": "В такт"
+   },
+   "durationSeconds": 15,
+   "suggestedAssets": 12,
+   "weights": [
+    2,
+    1,
+    1,
+    2,
+    1,
+    1
+   ],
+   "transition": "cut",
+   "color": "vivid",
+   "motion": "punch",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "cut",
+    "flash",
+    "cut",
+    "zoomin"
+   ],
+   "colors": [
+    "vivid",
+    "drama"
+   ],
+   "motions": [
+    "punch",
+    "pulse",
+    "punch",
+    "zoom_in"
+   ],
+   "music": "zarba",
+   "beat": true,
+   "cutSfx": "whoosh",
+   "transitionMs": 200,
+   "cover": 3
+  },
+  {
+   "id": "pro-03",
+   "category": "pro",
+   "title": {
+    "uz": "Silliq oqim",
+    "ru": "Плавный поток"
+   },
+   "durationSeconds": 20,
+   "suggestedAssets": 8,
+   "weights": [
+    2,
+    2,
+    3,
+    2
+   ],
+   "transition": "smoothleft",
+   "color": "warm",
+   "motion": "zoom_in",
+   "titleStyle": "italic_serif",
+   "pro": true,
+   "transitions": [
+    "smoothleft",
+    "smoothright",
+    "hblur"
+   ],
+   "colors": [
+    "warm"
+   ],
+   "motions": [
+    "zoom_in",
+    "zoom_out"
+   ],
+   "music": "bahor",
+   "beat": true,
+   "transitionMs": 700,
+   "cover": 1
+  },
+  {
+   "id": "pro-04",
+   "category": "pro",
+   "title": {
+    "uz": "Neon tun",
+    "ru": "Неоновая ночь"
+   },
+   "durationSeconds": 15,
+   "suggestedAssets": 10,
+   "weights": [
+    2,
+    1,
+    1,
+    2,
+    1
+   ],
+   "transition": "pixelize",
+   "color": "night",
+   "motion": "pulse",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "pixelize",
+    "flash",
+    "cut"
+   ],
+   "colors": [
+    "night",
+    "vivid"
+   ],
+   "motions": [
+    "pulse",
+    "punch"
+   ],
+   "music": "neon",
+   "beat": true,
+   "effects": [
+    "glow",
+    "none",
+    "vhs"
+   ],
+   "transitionMs": 350,
+   "titles": [
+    {
+     "uz": "Neon tun",
+     "ru": "Неоновая ночь",
+     "at": 0,
+     "len": 2.6,
+     "y": 0.5,
+     "scale": 1.7,
+     "style": 6,
+     "anim": "pop"
+    }
+   ],
+   "cover": 3
+  },
+  {
+   "id": "pro-05",
+   "category": "pro",
+   "title": {
+    "uz": "Ipak yo‘li",
+    "ru": "Шёлковый путь"
+   },
+   "durationSeconds": 25,
+   "suggestedAssets": 9,
+   "weights": [
+    3,
+    2,
+    2,
+    1,
+    1,
+    2
+   ],
+   "transition": "circleopen",
+   "color": "gold",
+   "motion": "pan",
+   "titleStyle": "italic_serif",
+   "pro": true,
+   "transitions": [
+    "circleopen",
+    "dissolve",
+    "vertopen"
+   ],
+   "colors": [
+    "gold",
+    "warm"
+   ],
+   "motions": [
+    "pan",
+    "zoom_in",
+    "zoom_out"
+   ],
+   "music": "silk",
+   "beat": true,
+   "transitionMs": 600,
+   "cover": 0
+  },
+  {
+   "id": "pro-06",
+   "category": "pro",
+   "title": {
+    "uz": "Podium",
+    "ru": "Подиум"
+   },
+   "durationSeconds": 12,
+   "suggestedAssets": 10,
+   "weights": [
+    1,
+    1,
+    2,
+    1,
+    1,
+    2
+   ],
+   "transition": "cut",
+   "color": "noir",
+   "motion": "punch",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "cut",
+    "flash"
+   ],
+   "colors": [
+    "noir",
+    "original"
+   ],
+   "motions": [
+    "punch",
+    "zoom_in",
+    "pan"
+   ],
+   "music": "raqs",
+   "beat": true,
+   "cutSfx": "shutter",
+   "cover": 7
+  },
+  {
+   "id": "pro-07",
+   "category": "pro",
+   "title": {
+    "uz": "Sekin sehr",
+    "ru": "Магия слоу"
+   },
+   "durationSeconds": 24,
+   "suggestedAssets": 6,
+   "weights": [
+    3,
+    4,
+    3
+   ],
+   "transition": "dissolve",
+   "color": "pastel",
+   "motion": "zoom_in",
+   "titleStyle": "italic_serif",
+   "pro": true,
+   "transitions": [
+    "dissolve",
+    "from_black"
+   ],
+   "colors": [
+    "pastel",
+    "sunset"
+   ],
+   "motions": [
+    "zoom_in",
+    "pan"
+   ],
+   "music": "visol",
+   "beat": true,
+   "effects": [
+    "glow"
+   ],
+   "transitionMs": 1200,
+   "cover": 4
+  },
+  {
+   "id": "pro-08",
+   "category": "pro",
+   "title": {
+    "uz": "Jurnal muqovasi",
+    "ru": "Обложка журнала"
+   },
+   "durationSeconds": 14,
+   "suggestedAssets": 7,
+   "weights": [
+    3,
+    1,
+    1,
+    2,
+    1
+   ],
+   "transition": "slideup",
+   "color": "original",
+   "motion": "zoom_out",
+   "titleStyle": "box",
+   "pro": true,
+   "transitions": [
+    "slideup",
+    "wipeleft",
+    "rectcrop"
+   ],
+   "colors": [
+    "original",
+    "mono"
+   ],
+   "motions": [
+    "zoom_out",
+    "none"
+   ],
+   "music": "kunim",
+   "beat": true,
+   "transitionMs": 400,
+   "titles": [
+    {
+     "uz": "YANGI SON",
+     "ru": "НОВЫЙ НОМЕР",
+     "at": 0,
+     "len": 3,
+     "y": 0.16,
+     "scale": 1.7,
+     "style": 4,
+     "anim": "slideup"
+    },
+    {
+     "uz": "Uslub • Hayot",
+     "ru": "Стиль • Жизнь",
+     "at": 0.15,
+     "len": 3,
+     "y": 0.86,
+     "scale": 0.9,
+     "style": 3,
+     "anim": "slideright"
+    }
+   ],
+   "cover": 7
+  },
+  {
+   "id": "pro-09",
+   "category": "pro",
+   "title": {
+    "uz": "Drayv 60",
+    "ru": "Драйв 60"
+   },
+   "durationSeconds": 18,
+   "suggestedAssets": 14,
+   "weights": [
+    2,
+    1,
+    1,
+    1,
+    1,
+    2
+   ],
+   "transition": "wiperight",
+   "color": "drama",
+   "motion": "punch",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "wiperight",
+    "cut",
+    "wipeleft",
+    "cut"
+   ],
+   "colors": [
+    "drama"
+   ],
+   "motions": [
+    "punch",
+    "pan"
+   ],
+   "music": "gala",
+   "beat": true,
+   "effects": [
+    "none",
+    "none",
+    "shake",
+    "none"
+   ],
+   "transitionMs": 220,
+   "cutSfx": "whoosh",
+   "cover": 6
+  },
+  {
+   "id": "pro-10",
+   "category": "pro",
+   "title": {
+    "uz": "Yil sarhisobi",
+    "ru": "Итоги года"
+   },
+   "durationSeconds": 30,
+   "suggestedAssets": 12,
+   "weights": [
+    3,
+    1,
+    1,
+    1,
+    2
+   ],
+   "transition": "flash",
+   "color": "warm",
+   "motion": "zoom_in",
+   "titleStyle": "bold",
+   "pro": true,
+   "transitions": [
+    "flash",
+    "cut",
+    "slideleft",
+    "cut"
+   ],
+   "colors": [
+    "warm",
+    "retro"
+   ],
+   "motions": [
+    "zoom_in",
+    "punch"
+   ],
+   "music": "ufq",
+   "beat": true,
+   "titles": [
+    {
+     "uz": "2026",
+     "ru": "2026",
+     "at": 0,
+     "len": 2.6,
+     "y": 0.45,
+     "scale": 2.6,
+     "style": 2,
+     "anim": "pop"
+    },
+    {
+     "uz": "Eng yaxshi lahzalar",
+     "ru": "Лучшие моменты",
+     "at": 0.05,
+     "len": 2.6,
+     "y": 0.6,
+     "scale": 1,
+     "style": 0,
+     "anim": "slideup"
+    },
+    {
+     "uz": "2027, kutib ol!",
+     "ru": "2027, встречай!",
+     "at": 0.88,
+     "len": 3,
+     "y": 0.5,
+     "scale": 1.5,
+     "style": 2,
+     "anim": "pop"
+    }
+   ],
+   "memes": [
+    {
+     "id": "confetti",
+     "at": 0.88
+    }
+   ],
+   "cover": 4
+  },
+  {
+   "id": "pro-11",
+   "category": "wedding",
+   "title": {
+    "uz": "Oltin nikoh",
+    "ru": "Золотая свадьба"
+   },
+   "durationSeconds": 30,
+   "suggestedAssets": 9,
+   "weights": [
+    4,
+    2,
+    2,
+    3
+   ],
+   "transition": "fadewhite",
+   "color": "gold",
+   "motion": "zoom_in",
+   "titleStyle": "italic_serif",
+   "pro": true,
+   "transitions": [
+    "fadewhite",
+    "dissolve",
+    "circleopen"
+   ],
+   "colors": [
+    "gold"
+   ],
+   "motions": [
+    "zoom_in",
+    "zoom_out",
+    "pan"
+   ],
+   "music": "oqlibos",
+   "beat": true,
+   "effects": [
+    "glow"
+   ],
+   "transitionMs": 1000
+  },
+  {
+   "id": "pro-12",
+   "category": "wedding",
+   "title": {
+    "uz": "Kelin salom",
+    "ru": "Келин салом"
+   },
+   "durationSeconds": 25,
+   "suggestedAssets": 8,
+   "weights": [
+    3,
+    2,
+    1,
+    1,
+    2
+   ],
+   "transition": "vertopen",
+   "color": "warm",
+   "motion": "zoom_in",
+   "titleStyle": "italic_serif",
+   "pro": true,
+   "transitions": [
+    "vertopen",
+    "dissolve"
+   ],
+   "colors": [
+    "warm",
+    "gold"
+   ],
+   "motions": [
+    "zoom_in",
+    "pan"
+   ],
+   "music": "nikoh",
+   "beat": true,
+   "transitionMs": 600
+  },
+  {
+   "id": "pro-13",
+   "category": "travel",
+   "title": {
+    "uz": "Dron nigohi",
+    "ru": "Взгляд с дрона"
+   },
+   "durationSeconds": 20,
+   "suggestedAssets": 6,
+   "weights": [
+    4,
+    3,
+    3
+   ],
+   "transition": "hblur",
+   "color": "cool",
+   "motion": "pan",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "hblur",
+    "dissolve"
+   ],
+   "colors": [
+    "cool",
+    "cinema"
+   ],
+   "motions": [
+    "pan",
+    "zoom_out"
+   ],
+   "music": "ufq",
+   "beat": true,
+   "transitionMs": 700
+  },
+  {
+   "id": "pro-14",
+   "category": "travel",
+   "title": {
+    "uz": "Pasport",
+    "ru": "Паспорт"
+   },
+   "durationSeconds": 15,
+   "suggestedAssets": 11,
+   "weights": [
+    2,
+    1,
+    1,
+    1
+   ],
+   "transition": "cut",
+   "color": "sunset",
+   "motion": "punch",
+   "titleStyle": "box",
+   "pro": true,
+   "transitions": [
+    "cut",
+    "slideup",
+    "cut",
+    "diagtl"
+   ],
+   "colors": [
+    "sunset",
+    "vivid"
+   ],
+   "motions": [
+    "punch",
+    "pan"
+   ],
+   "music": "bahor",
+   "beat": true,
+   "cutSfx": "shutter",
+   "transitionMs": 250
+  },
+  {
+   "id": "pro-15",
+   "category": "food",
+   "title": {
+    "uz": "Pishirdik!",
+    "ru": "Готовим!"
+   },
+   "durationSeconds": 20,
+   "suggestedAssets": 9,
+   "weights": [
+    2,
+    1,
+    1,
+    1,
+    3
+   ],
+   "transition": "cut",
+   "color": "vivid",
+   "motion": "zoom_in",
+   "titleStyle": "bold",
+   "pro": true,
+   "transitions": [
+    "cut",
+    "wipeup",
+    "cut",
+    "circleopen"
+   ],
+   "colors": [
+    "vivid",
+    "warm"
+   ],
+   "motions": [
+    "zoom_in",
+    "punch"
+   ],
+   "music": "dasturxon",
+   "beat": true,
+   "transitionMs": 350
+  },
+  {
+   "id": "pro-16",
+   "category": "business",
+   "title": {
+    "uz": "Mahsulot taqdimoti",
+    "ru": "Презентация товара"
+   },
+   "durationSeconds": 20,
+   "suggestedAssets": 6,
+   "weights": [
+    3,
+    2,
+    2,
+    4
+   ],
+   "transition": "smoothleft",
+   "color": "original",
+   "motion": "zoom_in",
+   "titleStyle": "box",
+   "pro": true,
+   "transitions": [
+    "smoothleft",
+    "wipeup"
+   ],
+   "colors": [
+    "original"
+   ],
+   "motions": [
+    "zoom_in",
+    "pan",
+    "zoom_out"
+   ],
+   "music": "strategiya",
+   "beat": true,
+   "transitionMs": 450,
+   "titles": [
+    {
+     "uz": "Yangi mahsulot",
+     "ru": "Новый продукт",
+     "at": 0,
+     "len": 3,
+     "y": 0.2,
+     "scale": 1.4,
+     "style": 4,
+     "anim": "slideup"
+    },
+    {
+     "uz": "Hoziroq buyurtma bering",
+     "ru": "Закажите сейчас",
+     "at": 0.8,
+     "len": 4,
+     "y": 0.82,
+     "scale": 1,
+     "style": 10,
+     "anim": "pop"
+    }
+   ]
+  },
+  {
+   "id": "pro-17",
+   "category": "business",
+   "title": {
+    "uz": "Oldin / Keyin PRO",
+    "ru": "До / После PRO"
+   },
+   "durationSeconds": 10,
+   "suggestedAssets": 4,
+   "weights": [
+    2,
+    2,
+    2,
+    3
+   ],
+   "transition": "wiperight",
+   "color": "mono",
+   "motion": "none",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "wiperight",
+    "flash"
+   ],
+   "colors": [
+    "mono",
+    "vivid"
+   ],
+   "motions": [
+    "none",
+    "punch"
+   ],
+   "music": "yangi",
+   "beat": true,
+   "titles": [
+    {
+     "uz": "OLDIN",
+     "ru": "ДО",
+     "at": 0,
+     "len": 2.2,
+     "y": 0.14,
+     "scale": 1.3,
+     "style": 4,
+     "anim": "pop"
+    },
+    {
+     "uz": "KEYIN",
+     "ru": "ПОСЛЕ",
+     "at": 0.24,
+     "len": 2.2,
+     "y": 0.14,
+     "scale": 1.3,
+     "style": 10,
+     "anim": "pop"
+    }
+   ],
+   "transitionMs": 500
+  },
+  {
+   "id": "pro-18",
+   "category": "family",
+   "title": {
+    "uz": "Bolajonim",
+    "ru": "Мой малыш"
+   },
+   "durationSeconds": 20,
+   "suggestedAssets": 8,
+   "weights": [
+    2,
+    1,
+    2,
+    1,
+    2
+   ],
+   "transition": "circleopen",
+   "color": "pastel",
+   "motion": "pulse",
+   "titleStyle": "bold",
+   "pro": true,
+   "transitions": [
+    "circleopen",
+    "slideup",
+    "zoomin"
+   ],
+   "colors": [
+    "pastel"
+   ],
+   "motions": [
+    "pulse",
+    "zoom_in"
+   ],
+   "music": "bolalik",
+   "beat": true,
+   "transitionMs": 450,
+   "memes": [
+    {
+     "id": "love",
+     "at": 0.86
+    }
+   ]
+  },
+  {
+   "id": "pro-19",
+   "category": "sport",
+   "title": {
+    "uz": "Knokaut",
+    "ru": "Нокаут"
+   },
+   "durationSeconds": 12,
+   "suggestedAssets": 10,
+   "weights": [
+    2,
+    1,
+    1,
+    2,
+    1
+   ],
+   "transition": "cut",
+   "color": "drama",
+   "motion": "punch",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "cut",
+    "flash",
+    "cut"
+   ],
+   "colors": [
+    "drama",
+    "noir"
+   ],
+   "motions": [
+    "punch"
+   ],
+   "music": "mashq",
+   "beat": true,
+   "effects": [
+    "none",
+    "shake"
+   ],
+   "cutSfx": "hit",
+   "transitionMs": 180
+  },
+  {
+   "id": "pro-20",
+   "category": "sport",
+   "title": {
+    "uz": "Futbol kuni",
+    "ru": "День футбола"
+   },
+   "durationSeconds": 18,
+   "suggestedAssets": 9,
+   "weights": [
+    3,
+    1,
+    1,
+    2
+   ],
+   "transition": "wipeleft",
+   "color": "vivid",
+   "motion": "punch",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "wipeleft",
+    "cut",
+    "zoomin"
+   ],
+   "colors": [
+    "vivid"
+   ],
+   "motions": [
+    "punch",
+    "pan"
+   ],
+   "music": "gala",
+   "beat": true,
+   "transitionMs": 250,
+   "titles": [
+    {
+     "uz": "GOOOL!",
+     "ru": "ГОООЛ!",
+     "at": 0.55,
+     "len": 2.2,
+     "y": 0.35,
+     "scale": 2.2,
+     "style": 12,
+     "anim": "pop"
+    }
+   ],
+   "memes": [
+    {
+     "id": "confetti",
+     "at": 0.55
+    }
+   ]
+  },
+  {
+   "id": "pro-21",
+   "category": "blog",
+   "title": {
+    "uz": "Bir kun men bilan",
+    "ru": "День со мной"
+   },
+   "durationSeconds": 30,
+   "suggestedAssets": 12,
+   "weights": [
+    2,
+    1,
+    2,
+    1,
+    1
+   ],
+   "transition": "cut",
+   "color": "warm",
+   "motion": "none",
+   "titleStyle": "box",
+   "pro": true,
+   "transitions": [
+    "cut",
+    "slideleft",
+    "cut",
+    "slideup"
+   ],
+   "colors": [
+    "warm",
+    "original"
+   ],
+   "motions": [
+    "none",
+    "zoom_in"
+   ],
+   "music": "lofi",
+   "beat": true,
+   "transitionMs": 350,
+   "titles": [
+    {
+     "uz": "07:00",
+     "ru": "07:00",
+     "at": 0.02,
+     "len": 2,
+     "y": 0.15,
+     "scale": 1.1,
+     "style": 4,
+     "anim": "pop"
+    },
+    {
+     "uz": "12:00",
+     "ru": "12:00",
+     "at": 0.35,
+     "len": 2,
+     "y": 0.15,
+     "scale": 1.1,
+     "style": 4,
+     "anim": "pop"
+    },
+    {
+     "uz": "21:00",
+     "ru": "21:00",
+     "at": 0.78,
+     "len": 2,
+     "y": 0.15,
+     "scale": 1.1,
+     "style": 4,
+     "anim": "pop"
+    }
+   ]
+  },
+  {
+   "id": "pro-22",
+   "category": "blog",
+   "title": {
+    "uz": "5 maslahat",
+    "ru": "5 советов"
+   },
+   "durationSeconds": 30,
+   "suggestedAssets": 6,
+   "weights": [
+    1
+   ],
+   "transition": "slideleft",
+   "color": "original",
+   "motion": "zoom_in",
+   "titleStyle": "bold",
+   "pro": true,
+   "transitions": [
+    "slideleft",
+    "slideup"
+   ],
+   "colors": [
+    "original"
+   ],
+   "motions": [
+    "zoom_in",
+    "zoom_out"
+   ],
+   "music": "kunim",
+   "beat": true,
+   "transitionMs": 350,
+   "titles": [
+    {
+     "uz": "5 ta foydali maslahat",
+     "ru": "5 полезных советов",
+     "at": 0,
+     "len": 4,
+     "y": 0.4,
+     "scale": 1.5,
+     "style": 2,
+     "anim": "pop"
+    },
+    {
+     "uz": "1-maslahat",
+     "ru": "Совет 1",
+     "at": 0.17666666666666667,
+     "len": 3.6,
+     "y": 0.18,
+     "scale": 1.2,
+     "style": 3,
+     "anim": "slideright"
+    },
+    {
+     "uz": "2-maslahat",
+     "ru": "Совет 2",
+     "at": 0.3433333333333333,
+     "len": 3.6,
+     "y": 0.18,
+     "scale": 1.2,
+     "style": 3,
+     "anim": "slideright"
+    },
+    {
+     "uz": "3-maslahat",
+     "ru": "Совет 3",
+     "at": 0.51,
+     "len": 3.6,
+     "y": 0.18,
+     "scale": 1.2,
+     "style": 3,
+     "anim": "slideright"
+    },
+    {
+     "uz": "4-maslahat",
+     "ru": "Совет 4",
+     "at": 0.6766666666666666,
+     "len": 3.6,
+     "y": 0.18,
+     "scale": 1.2,
+     "style": 3,
+     "anim": "slideright"
+    },
+    {
+     "uz": "5-maslahat",
+     "ru": "Совет 5",
+     "at": 0.8433333333333334,
+     "len": 3.6,
+     "y": 0.18,
+     "scale": 1.2,
+     "style": 3,
+     "anim": "slideright"
+    }
+   ]
+  },
+  {
+   "id": "pro-23",
+   "category": "meme",
+   "title": {
+    "uz": "Kutilmagan burilish",
+    "ru": "Неожиданный поворот"
+   },
+   "durationSeconds": 9,
+   "suggestedAssets": 3,
+   "weights": [
+    3,
+    3,
+    3
+   ],
+   "transition": "cut",
+   "color": "original",
+   "motion": "none",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "cut"
+   ],
+   "colors": [
+    "original",
+    "noir"
+   ],
+   "motions": [
+    "none",
+    "punch"
+   ],
+   "music": "ayyor",
+   "beat": false,
+   "titles": [
+    {
+     "uz": "Hammasi yaxshi edi…",
+     "ru": "Всё было хорошо…",
+     "at": 0,
+     "len": 2.8,
+     "y": 0.14,
+     "scale": 1.1,
+     "style": 13,
+     "anim": "none"
+    }
+   ],
+   "memes": [
+    {
+     "id": "focus",
+     "at": 0.66
+    },
+    {
+     "id": "boom",
+     "at": 0.68
+    }
+   ]
+  },
+  {
+   "id": "pro-24",
+   "category": "meme",
+   "title": {
+    "uz": "3 soat o‘tib",
+    "ru": "3 часа спустя"
+   },
+   "durationSeconds": 10,
+   "suggestedAssets": 3,
+   "weights": [
+    3,
+    2,
+    4
+   ],
+   "transition": "cut",
+   "color": "original",
+   "motion": "none",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "cut"
+   ],
+   "colors": [
+    "original",
+    "retro",
+    "original"
+   ],
+   "motions": [
+    "none",
+    "none",
+    "punch"
+   ],
+   "music": "kulgi",
+   "beat": false,
+   "titles": [
+    {
+     "uz": "5 daqiqada tayyorman",
+     "ru": "Буду готова через 5 минут",
+     "at": 0,
+     "len": 3,
+     "y": 0.14,
+     "scale": 1,
+     "style": 13,
+     "anim": "none"
+    }
+   ],
+   "memes": [
+    {
+     "id": "later",
+     "at": 0.335
+    }
+   ]
+  },
+  {
+   "id": "pro-25",
+   "category": "meme",
+   "title": {
+    "uz": "Kutgan / Real",
+    "ru": "Ожидание / Реальность"
+   },
+   "durationSeconds": 8,
+   "suggestedAssets": 2,
+   "weights": [
+    1,
+    1
+   ],
+   "transition": "cut",
+   "color": "gold",
+   "motion": "zoom_in",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "cut"
+   ],
+   "colors": [
+    "gold",
+    "drama"
+   ],
+   "motions": [
+    "zoom_in",
+    "punch"
+   ],
+   "music": "kulgi",
+   "beat": false,
+   "titles": [
+    {
+     "uz": "KUTGANIM",
+     "ru": "ОЖИДАНИЕ",
+     "at": 0,
+     "len": 3.9,
+     "y": 0.14,
+     "scale": 1.4,
+     "style": 13,
+     "anim": "none"
+    },
+    {
+     "uz": "REAL HAYOT",
+     "ru": "РЕАЛЬНОСТЬ",
+     "at": 0.5,
+     "len": 3.9,
+     "y": 0.14,
+     "scale": 1.4,
+     "style": 13,
+     "anim": "none"
+    }
+   ],
+   "memes": [
+    {
+     "id": "wrong",
+     "at": 0.56
+    }
+   ]
+  },
+  {
+   "id": "pro-26",
+   "category": "meme",
+   "title": {
+    "uz": "Miya yuklanmoqda",
+    "ru": "Мозг загружается"
+   },
+   "durationSeconds": 8,
+   "suggestedAssets": 3,
+   "weights": [
+    2,
+    3,
+    2
+   ],
+   "transition": "cut",
+   "color": "original",
+   "motion": "none",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "cut",
+    "zoomin"
+   ],
+   "colors": [
+    "original",
+    "mono",
+    "vivid"
+   ],
+   "motions": [
+    "none",
+    "zoom_in",
+    "punch"
+   ],
+   "music": "ayyor",
+   "beat": false,
+   "titles": [
+    {
+     "uz": "Dushanba kuni men:",
+     "ru": "Я в понедельник:",
+     "at": 0,
+     "len": 2.3,
+     "y": 0.14,
+     "scale": 1.1,
+     "style": 13,
+     "anim": "none"
+    }
+   ],
+   "memes": [
+    {
+     "id": "load",
+     "at": 0.3
+    },
+    {
+     "id": "right",
+     "at": 0.76
+    }
+   ]
+  },
+  {
+   "id": "pro-27",
+   "category": "meme",
+   "title": {
+    "uz": "Oylik tushdi",
+    "ru": "Пришла зарплата"
+   },
+   "durationSeconds": 9,
+   "suggestedAssets": 4,
+   "weights": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "transition": "cut",
+   "color": "original",
+   "motion": "none",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "cut",
+    "flash"
+   ],
+   "colors": [
+    "original",
+    "vivid",
+    "vivid",
+    "noir"
+   ],
+   "motions": [
+    "none",
+    "pulse",
+    "pulse",
+    "zoom_in"
+   ],
+   "music": "retro",
+   "beat": false,
+   "titles": [
+    {
+     "uz": "Oylik tushgan kun",
+     "ru": "День зарплаты",
+     "at": 0,
+     "len": 2.2,
+     "y": 0.14,
+     "scale": 1.2,
+     "style": 13,
+     "anim": "none"
+    },
+    {
+     "uz": "Ertasi kuni…",
+     "ru": "На следующий день…",
+     "at": 0.75,
+     "len": 2.2,
+     "y": 0.14,
+     "scale": 1.2,
+     "style": 13,
+     "anim": "none"
+    }
+   ],
+   "memes": [
+    {
+     "id": "money",
+     "at": 0.25
+    },
+    {
+     "id": "skull",
+     "at": 0.8
+    }
+   ]
+  },
+  {
+   "id": "pro-28",
+   "category": "meme",
+   "title": {
+    "uz": "Do‘stim va men",
+    "ru": "Мой друг и я"
+   },
+   "durationSeconds": 10,
+   "suggestedAssets": 4,
+   "weights": [
+    2,
+    3,
+    2,
+    3
+   ],
+   "transition": "cut",
+   "color": "vivid",
+   "motion": "punch",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "cut"
+   ],
+   "colors": [
+    "vivid"
+   ],
+   "motions": [
+    "punch",
+    "none"
+   ],
+   "music": "kulgi",
+   "beat": false,
+   "titles": [
+    {
+     "uz": "Do‘stim:",
+     "ru": "Мой друг:",
+     "at": 0,
+     "len": 2,
+     "y": 0.14,
+     "scale": 1.2,
+     "style": 13,
+     "anim": "none"
+    },
+    {
+     "uz": "Men:",
+     "ru": "Я:",
+     "at": 0.5,
+     "len": 2,
+     "y": 0.14,
+     "scale": 1.2,
+     "style": 13,
+     "anim": "none"
+    }
+   ],
+   "memes": [
+    {
+     "id": "quest",
+     "at": 0.22
+    },
+    {
+     "id": "laugh",
+     "at": 0.72
+    }
+   ]
+  },
+  {
+   "id": "pro-29",
+   "category": "meme",
+   "title": {
+    "uz": "Mana bu odam",
+    "ru": "Смотрите на него"
+   },
+   "durationSeconds": 7,
+   "suggestedAssets": 2,
+   "weights": [
+    3,
+    4
+   ],
+   "transition": "zoomin",
+   "color": "original",
+   "motion": "none",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "zoomin"
+   ],
+   "colors": [
+    "original",
+    "noir"
+   ],
+   "motions": [
+    "none",
+    "zoom_in"
+   ],
+   "music": "ayyor",
+   "beat": false,
+   "memes": [
+    {
+     "id": "ring",
+     "at": 0.12
+    },
+    {
+     "id": "focus",
+     "at": 0.5
+    },
+    {
+     "id": "chat",
+     "at": 0.62
+    }
+   ],
+   "titles": [],
+   "transitionMs": 250
+  },
+  {
+   "id": "pro-30",
+   "category": "meme",
+   "title": {
+    "uz": "Davomi bor",
+    "ru": "Продолжение следует"
+   },
+   "durationSeconds": 8,
+   "suggestedAssets": 3,
+   "weights": [
+    3,
+    2,
+    3
+   ],
+   "transition": "cut",
+   "color": "original",
+   "motion": "none",
+   "titleStyle": "uppercase",
+   "pro": true,
+   "transitions": [
+    "cut"
+   ],
+   "colors": [
+    "original",
+    "original",
+    "sepia"
+   ],
+   "motions": [
+    "none",
+    "punch",
+    "zoom_in"
+   ],
+   "music": "sir",
+   "beat": false,
+   "titles": [],
+   "memes": [
+    {
+     "id": "cont",
+     "at": 0.68
+    }
+   ]
+  }
+ ]
+}

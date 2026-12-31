@@ -1,0 +1,10 @@
+android/keystore.properties
+android/local.properties
+*.jks
+build/
+.gradle/
+.kotlin/
+.build/
+DerivedData/
+xcuserdata/
+*.ipa

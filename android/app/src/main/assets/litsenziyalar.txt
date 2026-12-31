@@ -1,0 +1,16 @@
+A.Yusuf Media: ishlatilgan ochiq komponentlar / использованные открытые компоненты
+
+FFmpegKit (com.antonkarpenko:ffmpeg-kit-full-gpl 2.2.3), FFmpeg 8.1, x264, x265, vid.stab — GPL v3.
+  Manba kodi: https://github.com/sk3llo/ffmpeg_kit_flutter_android , https://ffmpeg.org , https://www.videolan.org/developers/x264.html
+  GPL talabi: ilovani tarqatganda uning manba kodi ham so'ralganda berilishi kerak.
+AndroidX, Jetpack Compose, Media3, Kotlin, kotlinx.coroutines — Apache License 2.0.
+Vosk (com.alphacephei:vosk-android) va til modellari — Apache License 2.0. JNA — Apache 2.0 / LGPL 2.1.
+Google ML Kit (Face Detection, Selfie Segmentation) — ML Kit Terms of Service.
+Material Icons — Apache License 2.0.
+
+Shriftlar (SIL Open Font License 1.1): Montserrat, Oswald, Playfair Display, JetBrains Mono, Caveat, Comfortaa, Lobster, Russo One, Pacifico.
+
+Musiqa: 26 ta original kompozitsiya shu ilova uchun yozilgan (tools/musiqa/compose.py).
+  Cholg'u tovushlari: FluidR3 GM SoundFont, (c) 2000-2013 Frank Wen, MIT License.
+Tovush va mem effektlari, namuna suratlari: ilova kodida chizilgan va sintez qilingan.
+Trendlar ro'yxati: Apple Music RSS (faqat nom, ijrochi va havola ko'rsatiladi).

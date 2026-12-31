@@ -1,0 +1,3 @@
+"NSMicrophoneUsageDescription" = "Ovozingizni rolikka yozish uchun mikrofon kerak.";
+"NSPhotoLibraryAddUsageDescription" = "Tayyor videoni Foto ilovasiga saqlash uchun ruxsat kerak.";
+"NSSpeechRecognitionUsageDescription" = "Nutqdan subtitr yasash uchun kerak. Ovoz telefonning o‘zida qayta ishlanadi.";

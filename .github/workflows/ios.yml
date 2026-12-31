@@ -1,0 +1,29 @@
+name: iOS
+on: { workflow_dispatch: {}, push: { paths: ["ios/**", "shared/**", ".github/workflows/ios.yml"] } }
+permissions: { contents: read }
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Yadro sinovlari
+        run: cd ios/AYCore && swift test 2>&1 | tail -20
+      - name: Yig'ish (iPhone uchun, imzosiz)
+        run: |
+          cd ios && set -o pipefail
+          xcodebuild -project AYusufMedia.xcodeproj -scheme AYusufMedia -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/build.log | grep -E 'error:|BUILD' || true
+          grep -q 'BUILD SUCCEEDED' /tmp/build.log
+          mkdir -p /tmp/ipa/Payload && cp -R /tmp/dd/Build/Products/Release-iphoneos/AYusufMedia.app /tmp/ipa/Payload/ && cd /tmp/ipa && zip -qry AYusufMedia-imzosiz.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: AYusufMedia-ipa, path: /tmp/ipa/AYusufMedia-imzosiz.ipa }
+      - name: Simulyator sinovlari
+        if: always()
+        run: |
+          cd ios; mkdir -p /tmp/ay
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']][-1])")
+          xcodebuild -project AYusufMedia.xcodeproj -scheme AYusufMedia -destination "id=$ID" -derivedDataPath /tmp/dds test 2>&1 | tee /tmp/test.log | grep -E "error:|Test Case.*(passed|failed)|titroq|TEST" | cut -c1-400
+          grep -q 'TEST SUCCEEDED' /tmp/test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sinov, path: "/tmp/ay\n/tmp/build.log\n/tmp/test.log" }

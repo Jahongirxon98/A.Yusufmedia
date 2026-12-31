@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>uz</string>
+	<key>CFBundleLocalizations</key><array><string>uz</string><string>ru</string></array>
+	<key>CFBundleDisplayName</key><string>A.Yusuf Media</string>
+	<key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+	<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundlePackageType</key><string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key><true/>
+	<key>ITSAppUsesNonExemptEncryption</key><false/>
+	<key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+	<key>UILaunchScreen</key><dict><key>UIImageName</key><string>Logo</string><key>UIColorName</key><string>LaunchBG</string></dict>
+	<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string><string>metal</string></array>
+	<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+	<key>UIUserInterfaceStyle</key><string>Dark</string>
+	<key>NSMicrophoneUsageDescription</key><string>Ovozingizni rolikka yozish uchun mikrofon kerak.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key><string>Tayyor videoni Foto ilovasiga saqlash uchun ruxsat kerak.</string>
+	<key>NSSpeechRecognitionUsageDescription</key><string>Nutqdan subtitr yasash uchun kerak. Ovoz telefonning o‘zida qayta ishlanadi.</string>
+</dict>
+</plist>

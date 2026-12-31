@@ -1,0 +1,238 @@
+{
+ "sfx": [
+  {
+   "id": "boom",
+   "title": {
+    "uz": "Portlash",
+    "ru": "Взрыв"
+   },
+   "file": "sfx/boom.ogg",
+   "durationUs": 1400000
+  },
+  {
+   "id": "suspense",
+   "title": {
+    "uz": "Taranglik",
+    "ru": "Напряжение"
+   },
+   "file": "sfx/suspense.ogg",
+   "durationUs": 1900000
+  },
+  {
+   "id": "buzzer",
+   "title": {
+    "uz": "Xato",
+    "ru": "Ошибка"
+   },
+   "file": "sfx/buzzer.ogg",
+   "durationUs": 800000
+  },
+  {
+   "id": "correct",
+   "title": {
+    "uz": "To‘g‘ri",
+    "ru": "Верно"
+   },
+   "file": "sfx/correct.ogg",
+   "durationUs": 1100000
+  },
+  {
+   "id": "boing",
+   "title": {
+    "uz": "Sakrash",
+    "ru": "Пружина"
+   },
+   "file": "sfx/boing.ogg",
+   "durationUs": 900000
+  },
+  {
+   "id": "cash",
+   "title": {
+    "uz": "Kassa",
+    "ru": "Касса"
+   },
+   "file": "sfx/cash.ogg",
+   "durationUs": 1200000
+  },
+  {
+   "id": "ding",
+   "title": {
+    "uz": "Qo‘ng‘iroq",
+    "ru": "Звонок"
+   },
+   "file": "sfx/ding.ogg",
+   "durationUs": 1200000
+  },
+  {
+   "id": "tada",
+   "title": {
+    "uz": "Ta-da!",
+    "ru": "Та-да!"
+   },
+   "file": "sfx/tada.ogg",
+   "durationUs": 1700000
+  },
+  {
+   "id": "hit",
+   "title": {
+    "uz": "Zarba",
+    "ru": "Удар"
+   },
+   "file": "sfx/hit.ogg",
+   "durationUs": 1100000
+  },
+  {
+   "id": "pop",
+   "title": {
+    "uz": "Pop",
+    "ru": "Поп"
+   },
+   "file": "sfx/pop.ogg",
+   "durationUs": 120000
+  },
+  {
+   "id": "typing",
+   "title": {
+    "uz": "Klaviatura",
+    "ru": "Клавиатура"
+   },
+   "file": "sfx/typing.ogg",
+   "durationUs": 2400000
+  },
+  {
+   "id": "message",
+   "title": {
+    "uz": "Xabar",
+    "ru": "Сообщение"
+   },
+   "file": "sfx/message.ogg",
+   "durationUs": 700000
+  },
+  {
+   "id": "count",
+   "title": {
+    "uz": "3-2-1",
+    "ru": "3-2-1"
+   },
+   "file": "sfx/count.ogg",
+   "durationUs": 2900000
+  },
+  {
+   "id": "heart",
+   "title": {
+    "uz": "Yurak",
+    "ru": "Сердце"
+   },
+   "file": "sfx/heart.ogg",
+   "durationUs": 2400000
+  },
+  {
+   "id": "scratch",
+   "title": {
+    "uz": "Plastinka",
+    "ru": "Скретч"
+   },
+   "file": "sfx/scratch.ogg",
+   "durationUs": 500000
+  },
+  {
+   "id": "beep",
+   "title": {
+    "uz": "Bip",
+    "ru": "Бип"
+   },
+   "file": "sfx/beep.ogg",
+   "durationUs": 350000
+  },
+  {
+   "id": "glitch",
+   "title": {
+    "uz": "Glitch",
+    "ru": "Глитч"
+   },
+   "file": "sfx/glitch.ogg",
+   "durationUs": 700000
+  },
+  {
+   "id": "sad",
+   "title": {
+    "uz": "Afsus",
+    "ru": "Фейл"
+   },
+   "file": "sfx/sad.ogg",
+   "durationUs": 2299979
+  },
+  {
+   "id": "whoosh",
+   "title": {
+    "uz": "Vjiq",
+    "ru": "Вжух"
+   },
+   "file": "sfx/whoosh.ogg",
+   "durationUs": 600000
+  },
+  {
+   "id": "whooshlow",
+   "title": {
+    "uz": "Shamol",
+    "ru": "Свист"
+   },
+   "file": "sfx/whooshlow.ogg",
+   "durationUs": 900000
+  },
+  {
+   "id": "drumroll",
+   "title": {
+    "uz": "Baraban",
+    "ru": "Дробь"
+   },
+   "file": "sfx/drumroll.ogg",
+   "durationUs": 2800000
+  },
+  {
+   "id": "horn",
+   "title": {
+    "uz": "Gudok",
+    "ru": "Гудок"
+   },
+   "file": "sfx/horn.ogg",
+   "durationUs": 1149979
+  },
+  {
+   "id": "crickets",
+   "title": {
+    "uz": "Jimjitlik",
+    "ru": "Сверчки"
+   },
+   "file": "sfx/crickets.ogg",
+   "durationUs": 2400000
+  },
+  {
+   "id": "shutter",
+   "title": {
+    "uz": "Kamera",
+    "ru": "Затвор"
+   },
+   "file": "sfx/shutter.ogg",
+   "durationUs": 250000
+  },
+  {
+   "id": "riser",
+   "title": {
+    "uz": "Ko‘tarilish",
+    "ru": "Нарастание"
+   },
+   "file": "sfx/riser.ogg",
+   "durationUs": 2000000
+  },
+  {
+   "id": "rewind",
+   "title": {
+    "uz": "Orqaga",
+    "ru": "Перемотка"
+   },
+   "file": "sfx/rewind.ogg",
+   "durationUs": 900000
+  }
+ ]
+}

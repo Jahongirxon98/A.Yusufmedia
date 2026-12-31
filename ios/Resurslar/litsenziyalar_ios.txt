@@ -1,0 +1,11 @@
+A.Yusuf Media (iOS): ishlatilgan komponentlar / использованные компоненты
+
+Dastur Apple tizim kutubxonalarida yozilgan: SwiftUI, AVFoundation, Core Image, Metal, Vision, Speech. Tashqi kod kutubxonasi yo‘q.
+Программа написана на системных библиотеках Apple. Сторонних библиотек кода нет.
+
+Shriftlar / Шрифты (SIL Open Font License 1.1): Montserrat, Oswald, Playfair Display, JetBrains Mono, Caveat, Comfortaa, Lobster, Russo One, Pacifico. https://openfontlicense.org
+
+Musiqa / Музыка: 26 ta original kompozitsiya shu ilova uchun yozilgan / 26 оригинальных композиций, написанных для этого приложения.
+Cholg‘u tovushlari / Звуки инструментов: FluidR3 GM SoundFont, (c) 2000-2013 Frank Wen, MIT License.
+Tovush va mem effektlari, namuna suratlari ilova uchun chizilgan va sintez qilingan / Звуки, мемы и примеры кадров созданы для приложения.
+Trendlar / Тренды: Apple Music RSS (faqat nom, ijrochi va havola / только название, исполнитель и ссылка).

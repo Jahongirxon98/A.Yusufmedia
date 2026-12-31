@@ -1,0 +1,1082 @@
+{
+  "schemaVersion": 1,
+  "defaultAspect": "9:16",
+  "weightPolicy": "repeat_to_asset_count_then_normalize",
+  "categories": [
+    {
+      "id": "travel",
+      "title": {
+        "uz": "Sayohat",
+        "ru": "Поездки"
+      }
+    },
+    {
+      "id": "wedding",
+      "title": {
+        "uz": "To‘y",
+        "ru": "Той"
+      }
+    },
+    {
+      "id": "energy",
+      "title": {
+        "uz": "Harakat",
+        "ru": "Драйв"
+      }
+    },
+    {
+      "id": "family",
+      "title": {
+        "uz": "Oila",
+        "ru": "Семья"
+      }
+    },
+    {
+      "id": "blog",
+      "title": {
+        "uz": "Blog",
+        "ru": "Блог"
+      }
+    },
+    {
+      "id": "food",
+      "title": {
+        "uz": "Taom",
+        "ru": "Еда"
+      }
+    },
+    {
+      "id": "business",
+      "title": {
+        "uz": "Biznes",
+        "ru": "Бизнес"
+      }
+    },
+    {
+      "id": "sport",
+      "title": {
+        "uz": "Sport",
+        "ru": "Спорт"
+      }
+    }
+  ],
+  "templates": [
+    {
+      "id": "ay-01",
+      "category": "travel",
+      "title": {
+        "uz": "Samarqand",
+        "ru": "Самарканд"
+      },
+      "durationSeconds": 15,
+      "suggestedAssets": 7,
+      "weights": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "transition": "dissolve",
+      "color": "warm",
+      "motion": "zoom_in",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-02",
+      "category": "travel",
+      "title": {
+        "uz": "Dengiz shabadasi",
+        "ru": "Морской бриз"
+      },
+      "durationSeconds": 12,
+      "suggestedAssets": 5,
+      "weights": [
+        2,
+        1,
+        2,
+        1,
+        3
+      ],
+      "transition": "wipe",
+      "color": "cool",
+      "motion": "zoom_out",
+      "titleStyle": "bold"
+    },
+    {
+      "id": "ay-03",
+      "category": "travel",
+      "title": {
+        "uz": "Tog‘lar uzra",
+        "ru": "Выше гор"
+      },
+      "durationSeconds": 20,
+      "suggestedAssets": 6,
+      "weights": [
+        3,
+        2,
+        2,
+        1,
+        1,
+        3
+      ],
+      "transition": "from_black",
+      "color": "original",
+      "motion": "pan",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-04",
+      "category": "travel",
+      "title": {
+        "uz": "Ta’til",
+        "ru": "Каникулы"
+      },
+      "durationSeconds": 10,
+      "suggestedAssets": 8,
+      "weights": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "transition": "flash",
+      "color": "warm",
+      "motion": "zoom_in",
+      "titleStyle": "box"
+    },
+    {
+      "id": "ay-05",
+      "category": "travel",
+      "title": {
+        "uz": "Toshkentda bir kun",
+        "ru": "Один день в Ташкенте"
+      },
+      "durationSeconds": 25,
+      "suggestedAssets": 9,
+      "weights": [
+        1,
+        1,
+        2,
+        1,
+        3
+      ],
+      "transition": "wipe",
+      "color": "cinema",
+      "motion": "pulse",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-06",
+      "category": "travel",
+      "title": {
+        "uz": "Yo‘lda",
+        "ru": "В пути"
+      },
+      "durationSeconds": 30,
+      "suggestedAssets": 10,
+      "weights": [
+        2,
+        2,
+        1,
+        1,
+        2
+      ],
+      "transition": "dissolve",
+      "color": "cool",
+      "motion": "zoom_out",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-07",
+      "category": "wedding",
+      "title": {
+        "uz": "Bizning to‘y",
+        "ru": "Наш той"
+      },
+      "durationSeconds": 20,
+      "suggestedAssets": 6,
+      "weights": [
+        3,
+        1,
+        1,
+        2,
+        1,
+        3
+      ],
+      "transition": "dissolve",
+      "color": "warm",
+      "motion": "zoom_out",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-08",
+      "category": "wedding",
+      "title": {
+        "uz": "Birinchi raqs",
+        "ru": "Первый танец"
+      },
+      "durationSeconds": 30,
+      "suggestedAssets": 7,
+      "weights": [
+        2,
+        3,
+        2,
+        1,
+        1,
+        2,
+        4
+      ],
+      "transition": "from_black",
+      "color": "cinema",
+      "motion": "zoom_in",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-09",
+      "category": "wedding",
+      "title": {
+        "uz": "Kelin tongi",
+        "ru": "Утро невесты"
+      },
+      "durationSeconds": 15,
+      "suggestedAssets": 5,
+      "weights": [
+        3,
+        2,
+        2,
+        2,
+        3
+      ],
+      "transition": "dissolve",
+      "color": "original",
+      "motion": "pan",
+      "titleStyle": "bold"
+    },
+    {
+      "id": "ay-10",
+      "category": "wedding",
+      "title": {
+        "uz": "Abadiy",
+        "ru": "Навсегда"
+      },
+      "durationSeconds": 25,
+      "suggestedAssets": 8,
+      "weights": [
+        3,
+        2,
+        1,
+        2
+      ],
+      "transition": "dissolve",
+      "color": "mono",
+      "motion": "zoom_out",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-11",
+      "category": "wedding",
+      "title": {
+        "uz": "Unashtiruv",
+        "ru": "Помолвка"
+      },
+      "durationSeconds": 12,
+      "suggestedAssets": 4,
+      "weights": [
+        2,
+        1,
+        1,
+        3
+      ],
+      "transition": "from_black",
+      "color": "warm",
+      "motion": "zoom_in",
+      "titleStyle": "box"
+    },
+    {
+      "id": "ay-12",
+      "category": "wedding",
+      "title": {
+        "uz": "Yaqinlar davrasida",
+        "ru": "В кругу близких"
+      },
+      "durationSeconds": 45,
+      "suggestedAssets": 12,
+      "weights": [
+        2,
+        3,
+        1,
+        2
+      ],
+      "transition": "dissolve",
+      "color": "retro",
+      "motion": "pan",
+      "titleStyle": "bold"
+    },
+    {
+      "id": "ay-13",
+      "category": "energy",
+      "title": {
+        "uz": "Tungi shahar",
+        "ru": "Ночной город"
+      },
+      "durationSeconds": 10,
+      "suggestedAssets": 9,
+      "weights": [
+        3,
+        1,
+        1,
+        2,
+        1,
+        1,
+        2,
+        1,
+        3
+      ],
+      "transition": "flash",
+      "color": "cinema",
+      "motion": "pulse",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-14",
+      "category": "energy",
+      "title": {
+        "uz": "To‘lqinda",
+        "ru": "На волне"
+      },
+      "durationSeconds": 12,
+      "suggestedAssets": 8,
+      "weights": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "transition": "wipe",
+      "color": "cool",
+      "motion": "pan",
+      "titleStyle": "box"
+    },
+    {
+      "id": "ay-15",
+      "category": "energy",
+      "title": {
+        "uz": "Chaqnash",
+        "ru": "Вспышка"
+      },
+      "durationSeconds": 7,
+      "suggestedAssets": 7,
+      "weights": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "transition": "flash",
+      "color": "original",
+      "motion": "zoom_in",
+      "titleStyle": "bold"
+    },
+    {
+      "id": "ay-16",
+      "category": "energy",
+      "title": {
+        "uz": "Neon",
+        "ru": "Неон"
+      },
+      "durationSeconds": 15,
+      "suggestedAssets": 10,
+      "weights": [
+        2,
+        1,
+        2,
+        1,
+        4
+      ],
+      "transition": "from_black",
+      "color": "cinema",
+      "motion": "pulse",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-17",
+      "category": "energy",
+      "title": {
+        "uz": "Rulda",
+        "ru": "За рулём"
+      },
+      "durationSeconds": 20,
+      "suggestedAssets": 10,
+      "weights": [
+        3,
+        2,
+        1,
+        1,
+        2
+      ],
+      "transition": "wipe",
+      "color": "mono",
+      "motion": "pan",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-18",
+      "category": "energy",
+      "title": {
+        "uz": "Bazm",
+        "ru": "Вечеринка"
+      },
+      "durationSeconds": 18,
+      "suggestedAssets": 12,
+      "weights": [
+        3,
+        1,
+        1,
+        2
+      ],
+      "transition": "flash",
+      "color": "retro",
+      "motion": "zoom_out",
+      "titleStyle": "box"
+    },
+    {
+      "id": "ay-19",
+      "category": "family",
+      "title": {
+        "uz": "Mening oilam",
+        "ru": "Моя семья"
+      },
+      "durationSeconds": 18,
+      "suggestedAssets": 6,
+      "weights": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "transition": "dissolve",
+      "color": "warm",
+      "motion": "zoom_in",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-20",
+      "category": "family",
+      "title": {
+        "uz": "Tug‘ilgan kun",
+        "ru": "День рождения"
+      },
+      "durationSeconds": 15,
+      "suggestedAssets": 8,
+      "weights": [
+        2,
+        1,
+        1,
+        3
+      ],
+      "transition": "flash",
+      "color": "warm",
+      "motion": "pan",
+      "titleStyle": "box"
+    },
+    {
+      "id": "ay-21",
+      "category": "family",
+      "title": {
+        "uz": "Ilk qadamlar",
+        "ru": "Первые шаги"
+      },
+      "durationSeconds": 20,
+      "suggestedAssets": 5,
+      "weights": [
+        2,
+        2,
+        1,
+        1,
+        3
+      ],
+      "transition": "dissolve",
+      "color": "retro",
+      "motion": "zoom_out",
+      "titleStyle": "bold"
+    },
+    {
+      "id": "ay-22",
+      "category": "family",
+      "title": {
+        "uz": "Jonivorim",
+        "ru": "Мой питомец"
+      },
+      "durationSeconds": 9,
+      "suggestedAssets": 6,
+      "weights": [
+        1,
+        2,
+        1
+      ],
+      "transition": "wipe",
+      "color": "original",
+      "motion": "pulse",
+      "titleStyle": "box"
+    },
+    {
+      "id": "ay-23",
+      "category": "family",
+      "title": {
+        "uz": "Onajon",
+        "ru": "Мама"
+      },
+      "durationSeconds": 30,
+      "suggestedAssets": 8,
+      "weights": [
+        4,
+        2,
+        1,
+        2
+      ],
+      "transition": "from_black",
+      "color": "warm",
+      "motion": "zoom_in",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-24",
+      "category": "family",
+      "title": {
+        "uz": "Bir yil lavhalari",
+        "ru": "Год в кадрах"
+      },
+      "durationSeconds": 36,
+      "suggestedAssets": 12,
+      "weights": [
+        3,
+        2,
+        2,
+        3
+      ],
+      "transition": "dissolve",
+      "color": "cinema",
+      "motion": "pan",
+      "titleStyle": "bold"
+    },
+    {
+      "id": "ay-25",
+      "category": "blog",
+      "title": {
+        "uz": "Mening uslubim",
+        "ru": "Мой стиль"
+      },
+      "durationSeconds": 12,
+      "suggestedAssets": 6,
+      "weights": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "transition": "cut",
+      "color": "cinema",
+      "motion": "pulse",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-26",
+      "category": "blog",
+      "title": {
+        "uz": "Tong",
+        "ru": "Утро"
+      },
+      "durationSeconds": 15,
+      "suggestedAssets": 5,
+      "weights": [
+        3,
+        1,
+        1,
+        2,
+        3
+      ],
+      "transition": "dissolve",
+      "color": "retro",
+      "motion": "pan",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-27",
+      "category": "blog",
+      "title": {
+        "uz": "Mening kunim",
+        "ru": "Мой день"
+      },
+      "durationSeconds": 20,
+      "suggestedAssets": 10,
+      "weights": [
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "transition": "wipe",
+      "color": "warm",
+      "motion": "zoom_in",
+      "titleStyle": "box"
+    },
+    {
+      "id": "ay-28",
+      "category": "blog",
+      "title": {
+        "uz": "Do‘stlar bilan",
+        "ru": "С друзьями"
+      },
+      "durationSeconds": 14,
+      "suggestedAssets": 7,
+      "weights": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "transition": "flash",
+      "color": "cool",
+      "motion": "zoom_out",
+      "titleStyle": "bold"
+    },
+    {
+      "id": "ay-29",
+      "category": "blog",
+      "title": {
+        "uz": "Kadr ortida",
+        "ru": "За кадром"
+      },
+      "durationSeconds": 24,
+      "suggestedAssets": 9,
+      "weights": [
+        1,
+        2,
+        2,
+        1,
+        3
+      ],
+      "transition": "cut",
+      "color": "mono",
+      "motion": "pan",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-30",
+      "category": "blog",
+      "title": {
+        "uz": "Shom nuri",
+        "ru": "Вечерний свет"
+      },
+      "durationSeconds": 10,
+      "suggestedAssets": 4,
+      "weights": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "transition": "from_black",
+      "color": "retro",
+      "motion": "zoom_out",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-31",
+      "category": "food",
+      "title": {
+        "uz": "Osh vaqti",
+        "ru": "Время плова"
+      },
+      "durationSeconds": 15,
+      "suggestedAssets": 7,
+      "weights": [
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        3
+      ],
+      "transition": "wipe",
+      "color": "warm",
+      "motion": "pan",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-32",
+      "category": "food",
+      "title": {
+        "uz": "Kafe menyusi",
+        "ru": "Меню кафе"
+      },
+      "durationSeconds": 12,
+      "suggestedAssets": 4,
+      "weights": [
+        2,
+        2,
+        2,
+        3
+      ],
+      "transition": "dissolve",
+      "color": "cinema",
+      "motion": "zoom_in",
+      "titleStyle": "bold"
+    },
+    {
+      "id": "ay-33",
+      "category": "food",
+      "title": {
+        "uz": "Retsept",
+        "ru": "Рецепт"
+      },
+      "durationSeconds": 30,
+      "suggestedAssets": 10,
+      "weights": [
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "transition": "cut",
+      "color": "original",
+      "motion": "zoom_out",
+      "titleStyle": "box"
+    },
+    {
+      "id": "ay-34",
+      "category": "food",
+      "title": {
+        "uz": "Qahvaxona",
+        "ru": "Кофейня"
+      },
+      "durationSeconds": 20,
+      "suggestedAssets": 6,
+      "weights": [
+        3,
+        1,
+        2,
+        1,
+        2,
+        3
+      ],
+      "transition": "from_black",
+      "color": "retro",
+      "motion": "zoom_out",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-35",
+      "category": "food",
+      "title": {
+        "uz": "Dasturxon",
+        "ru": "Дастархан"
+      },
+      "durationSeconds": 24,
+      "suggestedAssets": 8,
+      "weights": [
+        2,
+        1,
+        1,
+        3
+      ],
+      "transition": "dissolve",
+      "color": "warm",
+      "motion": "pulse",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-36",
+      "category": "food",
+      "title": {
+        "uz": "Nonushta",
+        "ru": "Завтрак"
+      },
+      "durationSeconds": 9,
+      "suggestedAssets": 5,
+      "weights": [
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "transition": "flash",
+      "color": "original",
+      "motion": "pan",
+      "titleStyle": "box"
+    },
+    {
+      "id": "ay-37",
+      "category": "business",
+      "title": {
+        "uz": "To‘plam",
+        "ru": "Коллекция"
+      },
+      "durationSeconds": 15,
+      "suggestedAssets": 5,
+      "weights": [
+        2,
+        1,
+        2,
+        1,
+        3
+      ],
+      "transition": "from_black",
+      "color": "cinema",
+      "motion": "zoom_out",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-38",
+      "category": "business",
+      "title": {
+        "uz": "Oldin va keyin",
+        "ru": "До и после"
+      },
+      "durationSeconds": 8,
+      "suggestedAssets": 2,
+      "weights": [
+        1,
+        1
+      ],
+      "transition": "flash",
+      "color": "original",
+      "motion": "zoom_in",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-39",
+      "category": "business",
+      "title": {
+        "uz": "Yangilik",
+        "ru": "Новинка"
+      },
+      "durationSeconds": 10,
+      "suggestedAssets": 4,
+      "weights": [
+        3,
+        1,
+        1,
+        3
+      ],
+      "transition": "wipe",
+      "color": "warm",
+      "motion": "pan",
+      "titleStyle": "bold"
+    },
+    {
+      "id": "ay-40",
+      "category": "business",
+      "title": {
+        "uz": "Lukbuk",
+        "ru": "Лукбук"
+      },
+      "durationSeconds": 18,
+      "suggestedAssets": 9,
+      "weights": [
+        2,
+        2,
+        1
+      ],
+      "transition": "cut",
+      "color": "mono",
+      "motion": "zoom_out",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-41",
+      "category": "business",
+      "title": {
+        "uz": "Tafsilotlar",
+        "ru": "В деталях"
+      },
+      "durationSeconds": 20,
+      "suggestedAssets": 6,
+      "weights": [
+        1,
+        2,
+        1,
+        2,
+        1,
+        4
+      ],
+      "transition": "dissolve",
+      "color": "retro",
+      "motion": "zoom_in",
+      "titleStyle": "italic_serif"
+    },
+    {
+      "id": "ay-42",
+      "category": "business",
+      "title": {
+        "uz": "Chegirmalar",
+        "ru": "Скидки"
+      },
+      "durationSeconds": 6,
+      "suggestedAssets": 5,
+      "weights": [
+        2,
+        1,
+        1,
+        1,
+        3
+      ],
+      "transition": "flash",
+      "color": "cinema",
+      "motion": "pulse",
+      "titleStyle": "box"
+    },
+    {
+      "id": "ay-43",
+      "category": "sport",
+      "title": {
+        "uz": "Yangi rekord",
+        "ru": "Новый рекорд"
+      },
+      "durationSeconds": 10,
+      "suggestedAssets": 7,
+      "weights": [
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        3
+      ],
+      "transition": "wipe",
+      "color": "cinema",
+      "motion": "pulse",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-44",
+      "category": "sport",
+      "title": {
+        "uz": "Qorli yonbag‘ir",
+        "ru": "Снежный склон"
+      },
+      "durationSeconds": 12,
+      "suggestedAssets": 6,
+      "weights": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        4
+      ],
+      "transition": "flash",
+      "color": "cool",
+      "motion": "zoom_out",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-45",
+      "category": "sport",
+      "title": {
+        "uz": "Mashg‘ulot",
+        "ru": "Тренировка"
+      },
+      "durationSeconds": 20,
+      "suggestedAssets": 10,
+      "weights": [
+        2,
+        1,
+        1,
+        2,
+        3
+      ],
+      "transition": "cut",
+      "color": "mono",
+      "motion": "zoom_in",
+      "titleStyle": "bold"
+    },
+    {
+      "id": "ay-46",
+      "category": "sport",
+      "title": {
+        "uz": "Tezlikda",
+        "ru": "На скорости"
+      },
+      "durationSeconds": 8,
+      "suggestedAssets": 8,
+      "weights": [
+        2,
+        1,
+        1,
+        2
+      ],
+      "transition": "wipe",
+      "color": "original",
+      "motion": "pan",
+      "titleStyle": "box"
+    },
+    {
+      "id": "ay-47",
+      "category": "sport",
+      "title": {
+        "uz": "Marraga",
+        "ru": "К финишу"
+      },
+      "durationSeconds": 15,
+      "suggestedAssets": 9,
+      "weights": [
+        3,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4
+      ],
+      "transition": "from_black",
+      "color": "cinema",
+      "motion": "pulse",
+      "titleStyle": "uppercase"
+    },
+    {
+      "id": "ay-48",
+      "category": "sport",
+      "title": {
+        "uz": "G‘alaba",
+        "ru": "Победа"
+      },
+      "durationSeconds": 25,
+      "suggestedAssets": 8,
+      "weights": [
+        3,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        4
+      ],
+      "transition": "dissolve",
+      "color": "cool",
+      "motion": "zoom_in",
+      "titleStyle": "italic_serif"
+    }
+  ]
+}

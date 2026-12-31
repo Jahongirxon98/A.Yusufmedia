@@ -1,0 +1,12 @@
+-keep class com.antonkarpenko.ffmpegkit.** { *; }
+-keep class org.vosk.** { *; }
+-keep class com.sun.jna.** { *; }
+-keepclassmembers class * extends com.sun.jna.** { public *; }
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit** { *; }
+-keep class com.google.research.** { *; }
+-keep class com.google.mediapipe.** { *; }
+-dontwarn java.awt.**
+-dontwarn com.google.**
+-dontwarn org.slf4j.**
+-dontobfuscate
