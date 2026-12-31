@@ -7,9 +7,13 @@ struct AYusufMediaApp: App {
     init() {
         Session.playback()
         Media.cleanTemp()
+        #if DEBUG
+        // Ekran sinovlari bo‘sh ilovadan boshlanadi
+        if ProcessInfo.processInfo.arguments.contains("-toza") { try? FileManager.default.removeItem(at: Media.root) }
+        #endif
         _ = Library.shared
     }
-    var body: some Scene { WindowGroup { Root().preferredColorScheme(.dark).tint(.white) } }
+    var body: some Scene { WindowGroup { Root().preferredColorScheme(.dark).tint(Color(argb: 0xFF7C808A)) } }
 }
 
 enum Mode { case auto, manual, template(Recipe)

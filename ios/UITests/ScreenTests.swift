@@ -3,7 +3,7 @@ import XCTest
 /// Ekranlarni yurib chiqadi; rasmlar /tmp/ay papkasiga tushadi.
 final class ScreenTests: XCTestCase {
     let app = XCUIApplication()
-    override func setUp() { continueAfterFailure = false }
+    override func setUp() { continueAfterFailure = false; app.launchArguments = ["-toza"] }
     func shot(_ n: String) {
         let d = XCUIScreen.main.screenshot()
         try? FileManager.default.createDirectory(atPath: "/tmp/ay", withIntermediateDirectories: true)
@@ -16,8 +16,11 @@ final class ScreenTests: XCTestCase {
         b.tap()
     }
     func tool(_ s: String) {
-        let b = app.buttons[s].firstMatch
-        for _ in 0..<14 { if b.exists, b.isHittable { b.tap(); return }; let f = app.windows.firstMatch; f.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.93)).press(forDuration: 0.02, thenDragTo: f.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.93))) }
+        let b = app.buttons[s].firstMatch, f = app.windows.firstMatch, W = f.frame.width
+        for _ in 0..<16 {
+            if b.exists, b.frame.width > 20, b.frame.midX > 24, b.frame.midX < W - 24 { b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); return }
+            f.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.94)).press(forDuration: 0.03, thenDragTo: f.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.94)))
+        }
         shot("TOPILMADI"); XCTFail("vosita: \(s)")
     }
     func testYurish() {
