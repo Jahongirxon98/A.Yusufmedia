@@ -19,7 +19,7 @@ struct Home: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Image("Logo").resizable().scaledToFit().frame(width: 46, height: 46).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 0) { T("A.Yusuf Media", 19, bold: true, lines: 1); T(tr("Montaj ustaxonasi", "Мастерская монтажа"), 12, C.dim, lines: 1) }
+                VStack(alignment: .leading, spacing: 0) { T("A.Yusuf Media", 19, bold: true, lines: 1).minimumScaleFactor(0.7); T(tr("Montaj ustaxonasi", "Мастерская монтажа"), 12, C.dim, lines: 1) }
                 Spacer()
                 HStack(spacing: 0) { langBtn("UZ", false); langBtn("RU", true) }.padding(3).background(C.card, in: Capsule())
                 IconBtn("questionmark.circle", tr("Yordam", "Помощь")) { help = true }
@@ -274,7 +274,7 @@ struct Help: View {
                     if lic { T((try? String(contentsOf: Library.url("litsenziyalar_ios.txt"), encoding: .utf8)) ?? "", 12, C.dim) } else {
                         card(tr("Avtomontaj", "Автомонтаж"), tr("Fayllarni tanlang, uzunlik va kayfiyatni belgilang, «Yig‘ish»ni bosing. Yoqqan lavhani qulflab, «Boshqa variant» bilan qolganini almashtiring.", "Выберите файлы, длину и настроение, нажмите «Собрать». Закрепите удачные сцены и смените остальные кнопкой «Другой вариант»."))
                         card(tr("Qo‘lda montaj", "Ручной монтаж"), tr("Vaqt chizig‘ini bir barmoq bilan suring, ikki barmoq bilan kattalashtiring. Klipni bosing — pastda uning vositalari chiqadi. Oq chetini tortsangiz qisqaradi, bosib tursangiz ko‘chadi.", "Двигайте шкалу одним пальцем, масштабируйте двумя. Нажмите клип — внизу появятся инструменты. Тяните белый край, чтобы обрезать, удерживайте, чтобы перенести."))
-                        card(tr("Xato bo‘lsa", "Если ошиблись"), tr("Tepadagi ↶ tugmasi oxirgi 100 ta amalni qaytaradi. Loyiha o‘zi saqlanadi.", "Кнопка ↶ сверху отменяет до 100 действий. Проект сохраняется сам."))
+                        card(tr("Xato bo‘lsa", "Если ошиблись"), tr("Tepadagi orqaga qaytarish tugmasi oxirgi 100 ta amalni qaytaradi. Loyiha o‘zi saqlanadi.", "Кнопка отмены сверху возвращает до 100 действий. Проект сохраняется сам."))
                         card(tr("Memlar", "Мемы"), tr("«Memlar» bo‘limida ovozli tayyor effektlar bor. O‘zingizdagi yashil fonli videoni ham qo‘shsangiz, foni avtomatik olinadi.", "В разделе «Мемы» есть готовые эффекты со звуком. Можно добавить своё видео на зелёном фоне — фон уберётся сам."))
                         card(tr("Maxfiylik", "Приватность"), tr("Foto, video va ovozingiz telefondan chiqmaydi. Internet faqat trendlar ro‘yxati uchun kerak.", "Фото, видео и голос не покидают телефон. Интернет нужен только для списка трендов."))
                     }

@@ -259,13 +259,18 @@ final class Painter {
         if scale != 1 { i = i.transformed(by: CGAffineTransform(scaleX: scale, y: scale)) }
         let f = CIFilter.colorMatrix()
         f.inputImage = i
-        let v = CIVector(x: gain, y: 0, z: 0, w: 0)
+        // Shovqin alfa kanalidan olinadi: rang kanallari alfaga bo‘linib, 1 dan oshib ketadi
+        let v = CIVector(x: 0, y: 0, z: 0, w: gain)
         f.rVector = v
         f.gVector = v
         f.bVector = v
         f.aVector = CIVector(x: 0, y: 0, z: 0, w: 0)
         f.biasVector = CIVector(x: offset, y: offset, z: offset, w: 1)
-        return (f.outputImage ?? i).cropped(to: r)
+        let c = CIFilter.colorClamp()
+        c.inputImage = f.outputImage
+        c.minComponents = CIVector(x: 0, y: 0, z: 0, w: 0)
+        c.maxComponents = CIVector(x: 1, y: 1, z: 1, w: 1)
+        return (c.outputImage ?? i).cropped(to: r)
     }
 
     // MARK: Effektlar
@@ -362,7 +367,7 @@ final class Painter {
             o = a
             let n = 8, h = H / CGFloat(n)
             for i in 0..<n { o = b.cropped(to: CGRect(x: 0, y: CGFloat(i) * h, width: W, height: h * p)).composited(over: o) }
-        case "dissolve": o = masked(b, a, noise(r, seed: 1, gain: 12, offset: 12 * (q * 1.17 - 1) - 0.5, scale: max(1, W / 540)))
+        case "dissolve": o = masked(b, a, noise(r, seed: 1, gain: 12, offset: 13 * q - 12, scale: max(1, W / 540)))
         case "slideleft": o = move(b, W * (1 - p), 0).composited(over: move(a, -W * p, 0))
         case "slideright": o = move(b, -W * (1 - p), 0).composited(over: move(a, W * p, 0))
         case "slideup": o = move(b, 0, -H * (1 - p)).composited(over: move(a, 0, H * p))

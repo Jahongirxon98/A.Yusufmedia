@@ -226,7 +226,7 @@ final class EditorModel: ObservableObject {
                 n.transUs = k.transUs
                 n.keys = r.durUs == k.durUs ? k.keys : []
                 mutate { $0.editClip(k.id) { $0 = n }; $0.sel = .clip(n.id) }
-                busy.say(tr("Tayyor. Yoqmasa ↶ tugmasini bosing", "Готово. Не понравилось — нажмите ↶"))
+                busy.say(tr("Tayyor. Yoqmasa, orqaga qaytaring", "Готово. Не понравилось — отмените"))
             }
         }
     }

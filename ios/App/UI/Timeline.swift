@@ -128,7 +128,7 @@ struct Timeline: View {
                 to = min(segs.count - 1, max(0, to))
                 m.mutate { $0.move(s.index, to) }
             })
-            .accessibilityLabel(tr("Klip \(s.index + 1)", "Клип \(s.index + 1)")).accessibilityAddTraits(.isButton)
+            .accessibilityElement(children: .ignore).accessibilityLabel(tr("Klip \(s.index + 1)", "Клип \(s.index + 1)")).accessibilityAddTraits(.isButton)
     }
 
     // MARK: Yo‘laklar
@@ -178,7 +178,7 @@ struct Timeline: View {
         .scaleEffect(y: up ? 1.12 : 1).offset(x: a).zIndex(on ? 3 : 0)
         .onTapGesture { m.mutate { $0.done() }; m.select(on ? .none : s) }
         .gesture(hold(s.id) { d in if !fixed { shift(d) } } end: { m.mutate { $0.done() } })
-        .accessibilityLabel(text).accessibilityAddTraits(.isButton)
+        .accessibilityElement(children: .ignore).accessibilityLabel(text).accessibilityAddTraits(.isButton)
     }
 
     /// Bosib turib ko‘chirish; surilgan masofa bo‘lak-bo‘lak beriladi.

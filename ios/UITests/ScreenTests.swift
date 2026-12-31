@@ -33,11 +33,29 @@ final class ScreenTests: XCTestCase {
         tap("Ijro"); sleep(3); shot("ijro"); tap("Pauza")
         let k = app.buttons["Klip 1"].firstMatch
         if k.waitForExistence(timeout: 5) { k.tap() } else { app.otherElements["Klip 1"].firstMatch.tap() }
-        shot("klip"); tool("Rang"); sleep(2); shot("panel_rang"); tap("Tasdiqlash")
+        sleep(1); shot("klip"); tool("Rang"); sleep(2); shot("panel_rang"); tap("Tasdiqlash")
         tool("Kesish"); sleep(2); shot("kesish"); tap("1:1"); shot("kesish_1x1"); tap("Tayyor")
         tap("Eksport"); sleep(1); shot("eksport"); tap("720p"); tap("Saqlash")
         let al = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK', 'Ruxsat berish'}")).firstMatch
         if al.waitForExistence(timeout: 120) { al.tap() }
         XCTAssertTrue(app.staticTexts["Tayyor!"].waitForExistence(timeout: 120)); shot("tayyor")
+    }
+    /// Avtomontaj: simulyatordagi tayyor suratlar bilan boshidan oxirigacha.
+    func testAvto() {
+        app.launch(); tap("O‘zbekcha")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Avtomontaj'")).firstMatch.tap()
+        sleep(5); shot("galereya")
+        let im = app.images.matching(NSPredicate(format: "label CONTAINS[c] 'photo' OR label CONTAINS[c] 'surat' OR label CONTAINS[c] 'rasm'"))
+        XCTAssertTrue(im.firstMatch.waitForExistence(timeout: 20)); let n = min(4, im.count)
+        for i in 0..<n { im.element(boundBy: i).tap() }
+        shot("galereya2")
+        for x in ["Add", "Qo‘shish", "Done", "Добавить"] { let b = app.buttons[x].firstMatch; if b.exists, b.isHittable { b.tap(); break } }
+        XCTAssertTrue(app.buttons["Davom etish"].waitForExistence(timeout: 20)); sleep(4); shot("tanlangan")
+        tap("Davom etish"); sleep(1); shot("avto_sozlama"); tap("Yig‘ish")
+        XCTAssertTrue(app.buttons["Boshqa variant"].waitForExistence(timeout: 90)); sleep(3); shot("avto_tayyor")
+        tap("Boshqa variant"); sleep(6); shot("avto_variant"); tap("Tahrirlash"); sleep(4); shot("avto_tahrir")
+        tool("Memlar"); sleep(2); shot("memlar"); tap("Tasdiqlash"); tool("Musiqa"); sleep(2); shot("musiqa"); tap("Trendlar"); sleep(6); shot("trendlar"); tap("Yopish")
+        tool("Matn"); sleep(2); shot("matn_panel"); tap("Tasdiqlash"); sleep(1); tool("Uslub"); sleep(2); shot("uslub"); tap("Tasdiqlash")
+        for x in ["Format", "Uslublar", "Kollaj", "Subtitr"] { app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.62)).tap(); tool(x); sleep(1); shot("panel_\(x)"); tap("Tasdiqlash") }
     }
 }
