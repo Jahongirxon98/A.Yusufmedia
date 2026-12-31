@@ -209,7 +209,8 @@ struct Stage: View {
     }
     private func tap(_ q: CGPoint, _ w: CGFloat, _ h: CGFloat) {
         for l in m.p.layers.reversed() where pl.t >= m.p.start(l) && pl.t < m.p.end(l) {
-            let r = rect(l, w, h), a = -r.deg * .pi / 180, dx = q.x - r.at.x, dy = q.y - r.at.y, x = dx * cos(a) - dy * sin(a), y = dx * sin(a) + dy * cos(a)
+            let r = rect(l, w, h), a: Double = -r.deg * .pi / 180, dx = Double(q.x - r.at.x), dy = Double(q.y - r.at.y)
+            let ca: Double = cos(a), sa: Double = sin(a), x = dx * ca - dy * sa, y = dx * sa + dy * ca
             if abs(x) <= max(22, r.size.width / 2), abs(y) <= max(22, r.size.height / 2) { if m.core.sel != .layer(l.id) { m.mutate { $0.done() }; m.panel = nil; m.select(.layer(l.id)) }; return }
         }
         if m.panel != nil { return }

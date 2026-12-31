@@ -18,7 +18,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: AYusufMedia-ipa, path: /tmp/ipa/AYusufMedia-imzosiz.ipa }
       - name: Simulyator sinovlari
-        if: always()
         run: |
           cd ios; mkdir -p /tmp/ay
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']][-1])")
