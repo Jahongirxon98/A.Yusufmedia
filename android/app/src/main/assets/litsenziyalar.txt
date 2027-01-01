@@ -1,4 +1,4 @@
-A.Yusuf Media: ishlatilgan ochiq komponentlar / использованные открытые компоненты
+Ramz-film media: ishlatilgan ochiq komponentlar / использованные открытые компоненты
 
 FFmpegKit (com.antonkarpenko:ffmpeg-kit-full-gpl 2.2.3), FFmpeg 8.1, x264, x265, vid.stab — GPL v3.
   Manba kodi: https://github.com/sk3llo/ffmpeg_kit_flutter_android , https://ffmpeg.org , https://www.videolan.org/developers/x264.html

@@ -1,4 +1,4 @@
-"""A.Yusuf Media uchun original instrumental treklar. Kompozitsiyalar shu skriptda yozilgan, tovushlar FluidR3 GM (MIT) dan."""
+"""Ramz-film media uchun original instrumental treklar. Kompozitsiyalar shu skriptda yozilgan, tovushlar FluidR3 GM (MIT) dan."""
 import mido, random, subprocess, json, sys, os
 SF=sys.argv[1]; OUT=sys.argv[2]; os.makedirs(OUT,exist_ok=True)
 MAJ=[0,2,4,5,7,9,11]; MIN=[0,2,3,5,7,8,10]; HAR=[0,2,3,5,7,8,11]; HIJ=[0,1,4,5,7,8,10]; DOR=[0,2,3,5,7,9,10]; MIX=[0,2,4,5,7,9,10]
@@ -177,7 +177,7 @@ def make(t):
     o=f'{OUT}/{id}.ogg'
     subprocess.run(['ffmpeg','-y','-v','error','-i',wav,'-af',f'{fx}acompressor=threshold=-18dB:ratio=2.5:attack=12:release=160:makeup=1.6,loudnorm=I=-15:TP=-1.2:LRA=9,aresample=48000,atrim=end={dur},afade=t=out:st={dur-1.6}:d=1.6','-c:a','libopus','-b:a','88k',o],check=True)
     os.remove(wav); os.remove(mid)
-    return dict(id=id,title=dict(uz=uz,ru=ru),mood=mood,bpm=bpm,beatsPerBar=bt,durationUs=int(dur*1e6),file=f'music/{id}.ogg',author='A.Yusuf Media (dasturda yozilgan original kompozitsiya)',rights='tools/musiqa/compose.py; tovush banki: FluidR3 GM, MIT',credit='',scope='app_distribution, export, commercial')
+    return dict(id=id,title=dict(uz=uz,ru=ru),mood=mood,bpm=bpm,beatsPerBar=bt,durationUs=int(dur*1e6),file=f'music/{id}.ogg',author='Ramz-film media (dasturda yozilgan original kompozitsiya)',rights='tools/musiqa/compose.py; tovush banki: FluidR3 GM, MIT',credit='',scope='app_distribution, export, commercial')
 from concurrent.futures import ThreadPoolExecutor
 with ThreadPoolExecutor(2) as ex: r=list(ex.map(make,T))
 json.dump(dict(schemaVersion=1,tracks=r),open(f'{OUT}/katalog.json','w'),ensure_ascii=False,indent=1)

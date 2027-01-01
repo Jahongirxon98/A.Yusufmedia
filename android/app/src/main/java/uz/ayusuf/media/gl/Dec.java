@@ -46,7 +46,7 @@ public final class Dec {
   boolean alive;
   void close(boolean all) { if (mc != null) { try { mc.stop(); } catch (Exception ignored) {} mc.release(); mc = null; } if (ex != null) { ex.release(); ex = null; } held = -1; shown = -1; inEnd = outEnd = alive = false; fed = got = 0; }
   /** Starts the codec again from scratch; some phones' decoders stop answering after a jump. */
-  public synchronized void reset(boolean software) throws Exception { Log.w("AYusuf", "decoder reset soft=" + software + " held=" + held + " in=" + inEnd + " out=" + outEnd + " shown=" + shown + " fed=" + fed + " got=" + got); close(false); soft = software; open(); }
+  public synchronized void reset(boolean software) throws Exception { Log.w("RamzFilm", "decoder reset soft=" + software + " held=" + held + " in=" + inEnd + " out=" + outEnd + " shown=" + shown + " fed=" + fed + " got=" + got); close(false); soft = software; open(); }
   public String state() { return "soft=" + soft + " nomi=" + (mc == null ? "-" : mc.getName()) + " held=" + held + " in=" + inEnd + " out=" + outEnd + " shown=" + shown + " fed=" + fed + " got=" + got + " gap=" + gap; }
   int fed, got; long lastPts, gap = Long.MAX_VALUE;
   void feed() {

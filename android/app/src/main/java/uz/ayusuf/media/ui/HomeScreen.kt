@@ -34,7 +34,7 @@ fun HomeScreen(tab: Int, setTab: (Int) -> Unit, onAuto: () -> Unit, onManual: ()
     LaunchedEffect(n) { list = withContext(Dispatchers.IO) { Store.list(ctx) } }
     val io: (() -> Unit) -> Unit = { f -> scope.launch { withContext(Dispatchers.IO) { f() }; n++ } }
     Column(Modifier.fillMaxSize().background(C.bg).statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(16.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) { Logo(50.dp); Spacer(Modifier.width(10.dp)); T("A.Yusuf Media", 18, bold = true, modifier = Modifier.weight(1f), max = 1); IconBtn(I.help, tr("Yordam", "Помощь")) { help = true }; LangSwitch() }
+        Row(Modifier.fillMaxWidth().padding(16.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) { Logo(50.dp); Spacer(Modifier.width(10.dp)); T("Ramz-film media", 18, bold = true, modifier = Modifier.weight(1f), max = 1); IconBtn(I.help, tr("Yordam", "Помощь")) { help = true }; LangSwitch() }
         Box(Modifier.weight(1f)) { when (tab) {
             0 -> Main(list, onAuto, onManual, onOpen, onSample, { setTab(2) }, io)
             1 -> TemplatesTab(onUse)
@@ -119,6 +119,6 @@ private fun HelpSheet(onClose: () -> Unit) = Sheet(tr("Qisqa qo‘llanma", "Кр
             tr("Xato bo‘lsa", "Если ошиблись") to tr("Tepadagi ↶ tugmasi oxirgi 100 ta amalni qaytaradi. Loyiha o‘zi saqlanadi.", "Кнопка ↶ сверху отменяет до 100 действий. Проект сохраняется сам."),
             tr("Memlar", "Мемы") to tr("«Memlar» bo‘limida ovozli tayyor effektlar bor. O‘zingizdagi yashil fonli videoni ham qo‘shsangiz, foni avtomatik olinadi.", "В разделе «Мемы» есть готовые эффекты со звуком. Можно добавить своё видео на зелёном фоне — фон уберётся сам."),
             tr("Maxfiylik", "Приватность") to tr("Foto, video va ovozingiz telefondan chiqmaydi. Internet faqat trendlar ro‘yxati va subtitr til modeli uchun kerak.", "Фото, видео и голос не покидают телефон. Интернет нужен только для списка трендов и языковой модели субтитров.")).forEach { (a, b) -> Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.card).padding(16.dp)) { T(a, 16, bold = true); Spacer(Modifier.height(4.dp)); T(b, 14, C.dim, max = 20) } } }
-        Ghost(if (lic) tr("Qo‘llanmaga qaytish", "Вернуться к инструкции") else tr("Litsenziyalar", "Лицензии")) { lic = !lic }; T("A.Yusuf Media ${uz.ayusuf.media.BuildConfig.VERSION_NAME}", 12, C.off); Spacer(Modifier.height(20.dp))
+        Ghost(if (lic) tr("Qo‘llanmaga qaytish", "Вернуться к инструкции") else tr("Litsenziyalar", "Лицензии")) { lic = !lic }; T("Ramz-film media ${uz.ayusuf.media.BuildConfig.VERSION_NAME}", 12, C.off); Spacer(Modifier.height(20.dp))
     }
 }

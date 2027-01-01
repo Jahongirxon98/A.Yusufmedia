@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "580AB4A88C351685678E2FCF"
-               BuildableName = "AYusufMedia.app"
-               BlueprintName = "AYusufMedia"
-               ReferencedContainer = "container:AYusufMedia.xcodeproj">
+               BuildableName = "RamzFilmMedia.app"
+               BlueprintName = "RamzFilmMedia"
+               ReferencedContainer = "container:RamzFilmMedia.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -29,9 +29,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C6C702F97419AA578E952053"
-               BuildableName = "AYusufMediaTests.xctest"
-               BlueprintName = "AYusufMediaTests"
-               ReferencedContainer = "container:AYusufMedia.xcodeproj">
+               BuildableName = "RamzFilmMediaTests.xctest"
+               BlueprintName = "RamzFilmMediaTests"
+               ReferencedContainer = "container:RamzFilmMedia.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -47,9 +47,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C6C702F97419AA578E952053"
-               BuildableName = "AYusufMediaTests.xctest"
-               BlueprintName = "AYusufMediaTests"
-               ReferencedContainer = "container:AYusufMedia.xcodeproj">
+               BuildableName = "RamzFilmMediaTests.xctest"
+               BlueprintName = "RamzFilmMediaTests"
+               ReferencedContainer = "container:RamzFilmMedia.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -57,9 +57,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "99DC22D40419A6F831D1F4F3"
-               BuildableName = "AYusufMediaUITests.xctest"
-               BlueprintName = "AYusufMediaUITests"
-               ReferencedContainer = "container:AYusufMedia.xcodeproj">
+               BuildableName = "RamzFilmMediaUITests.xctest"
+               BlueprintName = "RamzFilmMediaUITests"
+               ReferencedContainer = "container:RamzFilmMedia.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>

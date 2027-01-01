@@ -23,7 +23,7 @@ class ImportError(message: String) : Exception(message)
 
 /** Loyihalar telefon ichida saqlanadi: filesDir/projects/<id>/{project.json, media/}. Asl fayllar o‘zgartirilmaydi. */
 object Store {
-    const val FOLDER = "AYusufMedia"
+    const val FOLDER = "RamzFilmMedia"
     private val lock = Any()
 
     fun root(c: Context) = File(c.filesDir, "projects").apply { mkdirs() }

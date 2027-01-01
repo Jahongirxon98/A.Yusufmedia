@@ -69,7 +69,7 @@ object ExportJob {
         state = State.Run(0f, -1); runCatching { app.startForegroundService(Intent(app, ExportService::class.java)) }
         job = scope.launch {
             val t0 = System.currentTimeMillis(); val d = File(app.cacheDir, "tayyor").apply { deleteRecursively(); mkdirs() }
-            val name = Store.cleanName(p.name.ifBlank { "AYusufMedia" }) + "_" + java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
+            val name = Store.cleanName(p.name.ifBlank { "RamzFilmMedia" }) + "_" + java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
             val f = File(d, "$name.${o.format}")
             try {
                 Exporter.export(p, if (o.format == "gif") o.copy(fps = 15) else o, Store.tmp(app), f) { q -> val el = (System.currentTimeMillis() - t0) / 1000f; if (isActive) state = State.Run(q, if (q > .03f && el > 2) (el / q * (1 - q)).toInt() else -1) }

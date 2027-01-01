@@ -18,7 +18,7 @@ enum SpeechSubs {
     static func transcribe(_ p: Project, _ g: Language, _ on: @escaping OnP) async throws -> [Layer] {
         guard let rec = SFSpeechRecognizer(locale: Locale(identifier: g.id)), rec.supportsOnDeviceRecognition else { throw AppError(why(g)) }
         let st = await withCheckedContinuation { c in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0) } }
-        guard st == .authorized else { throw AppError(tr("Nutqni aniqlash ruxsati berilmagan. Sozlamalar → A.Yusuf Media bo‘limida yoqing.", "Нет разрешения на распознавание речи. Включите в Настройки → A.Yusuf Media.")) }
+        guard st == .authorized else { throw AppError(tr("Nutqni aniqlash ruxsati berilmagan. Sozlamalar → Ramz-film media bo‘limida yoqing.", "Нет разрешения на распознавание речи. Включите в Настройки → Ramz-film media.")) }
 
         struct Part { let url: URL, from: Us, to: Us, speed: Double, at: Us }
         var parts: [Part] = []

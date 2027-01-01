@@ -1,4 +1,4 @@
-# A.Yusuf Media
+# Ramz-film media
 
 Android uchun videomontaj ilovasi (Kotlin, Jetpack Compose, Media3, FFmpeg). Android 10+.
 
@@ -24,7 +24,7 @@ FF_BIN=/ffmpeg/bin/ffmpeg sh fixtures/yasash.sh /tmp/fx
 FF_DIR=/ffmpeg/bin FX=/tmp/fx gradle testDebugUnitTest
 ```
 `FF_DIR` — ffmpeg va ffprobe turgan papka. FFmpeg 6.1 va 8.1 bilan tekshirilgan (titroqni olish testi 7+ talab qiladi).
-Qurilmaning o‘zida: `gradle installDebug`, keyin `adb shell am start -n uz.ayusuf.media/.SelfTest`, natija `adb logcat -s SINOV` da.
+Qurilmaning o‘zida: `gradle installDebug`, keyin `adb shell am start -n uz.ramzfilm.media/uz.ayusuf.media.SelfTest`, natija `adb logcat -s SINOV` da.
 
 ## Litsenziya
 FFmpeg full-GPL yig‘ilmasi ishlatilgan (x264, vid.stab). Ilova ommaga tarqatilsa, GPL v3 bo‘yicha manba kodi ham ochiq bo‘lishi kerak.

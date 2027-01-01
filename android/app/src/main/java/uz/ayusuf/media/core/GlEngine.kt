@@ -30,8 +30,8 @@ class GlEngine(ctx: Context) : TextureView.SurfaceTextureListener {
     private var thumb: Gl.Tex? = null; private var ptex: Gl.Tex? = null; private var pbmp: Bitmap? = null
     @Volatile var failed = false; private set
 
-    private fun ready(): Gl? { if (gl == null && !failed && !closed) try { gl = Gl(); pool = Dec.Pool(gl, 720, 3) { Render.image(it, 1600) } } catch (e: Throwable) { Log.e("AYusuf", "gl", e); failed = true }; return gl }
-    override fun onSurfaceTextureAvailable(s: SurfaceTexture, w: Int, hh: Int) { h.post { val g = ready() ?: return@post; try { win?.let { g.drop(it) }; win = g.window(Surface(s)); g.use(win, w, hh); draw(true) } catch (e: Exception) { Log.w("AYusuf", "yuza", e); win = null } } }
+    private fun ready(): Gl? { if (gl == null && !failed && !closed) try { gl = Gl(); pool = Dec.Pool(gl, 720, 3) { Render.image(it, 1600) } } catch (e: Throwable) { Log.e("RamzFilm", "gl", e); failed = true }; return gl }
+    override fun onSurfaceTextureAvailable(s: SurfaceTexture, w: Int, hh: Int) { h.post { val g = ready() ?: return@post; try { win?.let { g.drop(it) }; win = g.window(Surface(s)); g.use(win, w, hh); draw(true) } catch (e: Exception) { Log.w("RamzFilm", "yuza", e); win = null } } }
     override fun onSurfaceTextureSizeChanged(s: SurfaceTexture, w: Int, hh: Int) { h.post { val g = gl; val e = win; if (g != null && e != null) { g.W = w; g.H = hh; draw(true) } } }
     override fun onSurfaceTextureDestroyed(s: SurfaceTexture): Boolean { val l = CountDownLatch(1); h.post { win?.let { gl?.drop(it) }; win = null; l.countDown() }; runCatching { l.await(2, TimeUnit.SECONDS) }; return true }
     override fun onSurfaceTextureUpdated(s: SurfaceTexture) {}
@@ -51,7 +51,7 @@ class GlEngine(ctx: Context) : TextureView.SurfaceTextureListener {
         } catch (e: Exception) { fail(d, e); return last }
         if (d.shown < 0) return last; if (i.mip || d.tex.mip) g.mip(d.tex, i.mip); last = d.tex; return d.tex
     }
-    private fun fail(d: Dec, e: Exception) { Log.w("AYusuf", "dekoder", e); val po = pool ?: return; po.all.remove(d); if (last === d.tex) last = null; runCatching { d.close() }; po.soft = true }
+    private fun fail(d: Dec, e: Exception) { Log.w("RamzFilm", "dekoder", e); val po = pool ?: return; po.all.remove(d); if (last === d.tex) last = null; runCatching { d.close() }; po.soft = true }
     private fun prep(d: Dec, us: Long) { d.busy = true; work.execute { try { d.open(); d.prime(us) } catch (e: Exception) { d.err = e }; d.busy = false } }
 
     private fun draw(wait: Boolean) {
@@ -62,13 +62,13 @@ class GlEngine(ctx: Context) : TextureView.SurfaceTextureListener {
             s.a.l.tex = layer(s.a, need, wait); s.b?.let { it.l.tex = layer(it, need, wait) }
             if (!wait) for (n in q.segs) if (n.startUs > t && n.startUs < t + 1_600_000 && need.size < 3) { val c = n.clip; val m = Scene.src(c, true); if (m.photo) { po.photo(m, !c.fill); continue }; if (po.find(c.id) == null) { val d = po.take(c.id, m, need) ?: break; prep(d, c.inUs) }; need += c.id }
             g.draw(s.frame, null, 0, g.W, g.H); g.swap()
-        } catch (e: Exception) { Log.w("AYusuf", "chizish", e) }
+        } catch (e: Exception) { Log.w("RamzFilm", "chizish", e) }
     }
 
     /** Shablonning kichik rasmi: odamning o‘z kadri shu shablon ko‘rinishida. */
     fun thumb(frame: Bitmap, c: Clip, tpl: Kesma.Tpl, w: Int, hh: Int, out: (Bitmap) -> Unit) { h.post { val g = ready() ?: return@post; if (closed) return@post; try {
         if (pbmp !== frame) { g.del(ptex); ptex = g.tex(); g.up(ptex, frame); pbmp = frame }; if (thumb == null || thumb!!.w != w || thumb!!.h != hh) { g.del(thumb); thumb = g.target(w, hh) }
-        val b = one(g, ptex!!, c.copy(width = frame.width, height = frame.height, rotate = 0, flipH = false, flipV = false, cropL = 0f, cropT = 0f, cropR = 1f, cropB = 1f), tpl, thumb!!, 2_400_000); ui.post { out(b) } } catch (e: Exception) { Log.w("AYusuf", "namuna", e) } } }
+        val b = one(g, ptex!!, c.copy(width = frame.width, height = frame.height, rotate = 0, flipH = false, flipV = false, cropL = 0f, cropT = 0f, cropR = 1f, cropB = 1f), tpl, thumb!!, 2_400_000); ui.post { out(b) } } catch (e: Exception) { Log.w("RamzFilm", "namuna", e) } } }
 
     fun release() { if (closed) return; closed = true; h.removeCallbacksAndMessages(null); h.post { runCatching { pool?.clear() }; runCatching { win?.let { gl?.drop(it) }; gl?.release() }; gl = null; pool = null; win = null; work.shutdown(); th.quitSafely() } }
 

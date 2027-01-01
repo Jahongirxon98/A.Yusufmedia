@@ -19,7 +19,7 @@ struct Home: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Image("Logo").resizable().scaledToFit().frame(width: 46, height: 46).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 0) { T("A.Yusuf Media", 19, bold: true, lines: 1).minimumScaleFactor(0.7); T(tr("Montaj ustaxonasi", "Мастерская монтажа"), 12, C.dim, lines: 1) }
+                VStack(alignment: .leading, spacing: 0) { T("Ramz-film media", 19, bold: true, lines: 1).minimumScaleFactor(0.7); T(tr("Montaj ustaxonasi", "Мастерская монтажа"), 12, C.dim, lines: 1) }
                 Spacer()
                 HStack(spacing: 0) { langBtn("UZ", false); langBtn("RU", true) }.padding(3).background(C.card, in: Capsule())
                 IconBtn("questionmark.circle", tr("Yordam", "Помощь")) { help = true }
@@ -192,7 +192,7 @@ struct Help: View {
                         card(tr("Maxfiylik", "Приватность"), tr("Foto, video va ovozingiz telefondan chiqmaydi. Internet faqat trendlar ro‘yxati uchun kerak.", "Фото, видео и голос не покидают телефон. Интернет нужен только для списка трендов."))
                     }
                     Ghost(lic ? tr("Qo‘llanmaga qaytish", "Вернуться к инструкции") : tr("Litsenziyalar", "Лицензии")) { lic.toggle() }
-                    T("A.Yusuf Media \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")", 12, C.off)
+                    T("Ramz-film media \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")", 12, C.off)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(18)
             }

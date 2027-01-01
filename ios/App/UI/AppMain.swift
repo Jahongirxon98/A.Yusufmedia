@@ -3,7 +3,7 @@ import AYCore
 import SwiftUI
 
 @main
-struct AYusufMediaApp: App {
+struct RamzFilmMediaApp: App {
     init() {
         Session.playback()
         Media.cleanTemp()

@@ -9,7 +9,7 @@ import java.io.File
 
 /**
  * Qurilmaning o‘zidagi tekshiruv (faqat debug yig‘ilmada):
- * adb shell am start -n uz.ayusuf.media/.SelfTest ; natija logcat'da "SINOV" yorlig‘i bilan.
+ * adb shell am start -n uz.ramzfilm.media/uz.ayusuf.media.SelfTest ; natija logcat'da "SINOV" yorlig‘i bilan.
  */
 class SelfTest : Activity() {
     private val scope = CoroutineScope(Dispatchers.Default)

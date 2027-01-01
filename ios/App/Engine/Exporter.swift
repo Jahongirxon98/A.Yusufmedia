@@ -45,7 +45,7 @@ enum Exporter {
         let name = p.name.components(separatedBy: bad).joined(separator: "-").trimmingCharacters(in: .whitespaces)
         let d = FileManager.default.temporaryDirectory.appendingPathComponent(newId())
         try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
-        let fin = d.appendingPathComponent((name.isEmpty ? "AYusuf" : name) + "." + ext)
+        let fin = d.appendingPathComponent((name.isEmpty ? "RamzFilm" : name) + "." + ext)
         try FileManager.default.moveItem(at: out, to: fin)
         return fin
     }
@@ -92,7 +92,7 @@ enum Exporter {
     static func toPhotos(_ u: URL, gif: Bool) async throws {
         let st = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard st == .authorized || st == .limited else {
-            throw AppError(tr("Foto ilovasiga yozish ruxsati berilmagan. Sozlamalar → A.Yusuf Media → Foto bo‘limida yoqing yoki faylni boshqa joyga saqlang.", "Нет разрешения на запись в Фото. Включите в Настройках → A.Yusuf Media → Фото или сохраните файл в другое место."))
+            throw AppError(tr("Foto ilovasiga yozish ruxsati berilmagan. Sozlamalar → Ramz-film media → Foto bo‘limida yoqing yoki faylni boshqa joyga saqlang.", "Нет разрешения на запись в Фото. Включите в Настройках → Ramz-film media → Фото или сохраните файл в другое место."))
         }
         try await PHPhotoLibrary.shared().performChanges {
             let r = PHAssetCreationRequest.forAsset(), opt = PHAssetResourceCreationOptions()

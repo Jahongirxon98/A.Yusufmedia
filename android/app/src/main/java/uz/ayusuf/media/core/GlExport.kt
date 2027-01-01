@@ -33,7 +33,7 @@ object GlExport {
             // Chip rad etsa: avval past oqim, keyin kichikroq o‘lcham, oxirida dasturiy dekoder
             val tries = listOfNotNull(Triple(s, q, false), Triple(s, q * .6f, false), if (s > 1080) Triple(1080, q, false) else null, if (s > 720) Triple(720, q, false) else null, Triple(min(s, 720), q * .8f, true)); var why: Throwable? = null
             for ((short, rate, soft) in tries) try { once(p, p.size(short), o.fps, rate, soft, layers, frames, out, onP); if (short != s) note = tr("Bu telefon ${s}p sifatda yoza olmadi, ${short}p saqlandi.", "Телефон не смог записать ${s}p, сохранено в ${short}p."); return@withContext }
-            catch (e: CancellationException) { throw e } catch (e: Throwable) { coroutineContext.ensureActive(); Log.w("AYusuf", "eksport ${short}p $rate $soft", e); why = e; out.delete() }
+            catch (e: CancellationException) { throw e } catch (e: Throwable) { coroutineContext.ensureActive(); Log.w("RamzFilm", "eksport ${short}p $rate $soft", e); why = e; out.delete() }
             throw FfError(tr("Telefonning video chipi yozishni bajara olmadi. Boshqa ilovalarni yopib, qayta urinib ko‘ring.", "Видеочип телефона не смог выполнить запись. Закройте другие приложения и попробуйте снова."), why?.stackTraceToString() ?: "")
         } } finally { ex.close() }
     }
@@ -52,7 +52,7 @@ object GlExport {
                 for (l in items) { val m = Scene.src(l.clip, false); if (m.photo) { l.l.tex = po.photo(m, l.mip) ?: error("rasm"); continue }; val us = l.srcUs; var d = po.find(l.clip.id)
                     if (d == null) { d = po.take(l.clip.id, m, need) ?: error("dekoder yetmadi"); d.open(); if (d.shown < 0 || d.shown > us || us - d.shown > 1_200_000) d.seek(us) }
                     // Dekoder jim qolsa (kadr bermasa yoki orqada qolsa) qaytadan ochiladi: qotib qolgan tasvir yozilmaydi
-                    if (!d.to(us, 2500) && (d.shown < 0 || us - d.shown > 200_000)) { Log.w("AYusuf", "dekoder jim: kadr $i kerak=$us ${d.state()}"); var ok = false; for (k in 0..1) { if (ok) break; d.reset(k == 1); d.seek(us); ok = d.to(us, 6000) && d.shown >= 0; if (ok && k == 1) po.soft = true }; if (!ok) error("kadr o‘qilmadi") }
+                    if (!d.to(us, 2500) && (d.shown < 0 || us - d.shown > 200_000)) { Log.w("RamzFilm", "dekoder jim: kadr $i kerak=$us ${d.state()}"); var ok = false; for (k in 0..1) { if (ok) break; d.reset(k == 1); d.seek(us); ok = d.to(us, 6000) && d.shown >= 0; if (ok && k == 1) po.soft = true }; if (!ok) error("kadr o‘qilmadi") }
                     if (l.mip || d.tex.mip) g.mip(d.tex, l.mip); l.l.tex = d.tex }
                 g.draw(s.frame, ov?.draw(t), 0, W, H); EGLExt.eglPresentationTimeANDROID(g.dpy, sf, i * 1_000_000_000L / fps); drain(0); if (!g.swap()) error("swap")
                 if (i % 5 == 0) onP((i + 1f) / n)

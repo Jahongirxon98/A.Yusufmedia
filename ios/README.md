@@ -1,4 +1,4 @@
-# A.Yusuf Media — iOS
+# Ramz-film media — iOS
 
 Swift, SwiftUI, AVFoundation, Core Image (Metal), Vision, Speech. iOS 17+. WebView va tashqi kutubxona yo‘q.
 
@@ -6,10 +6,10 @@ Swift, SwiftUI, AVFoundation, Core Image (Metal), Vision, Speech. iOS 17+. WebVi
 - `App/Engine/` — ijro, kompozitor, eksport, klipni qayta ishlash.
 - `App/UI/` — ekranlar (UZ/RU).
 - `Tests/`, `UITests/` — simulyator sinovlari; rasmlar `/tmp/ay` ga tushadi.
-- `loyiha.rb` — `AYusufMedia.xcodeproj` ni qayta yaratadi; `yig.sh` — umumiy fayllarni ilovaga ko‘chiradi.
+- `loyiha.rb` — `RamzFilmMedia.xcodeproj` ni qayta yaratadi; `yig.sh` — umumiy fayllarni ilovaga ko‘chiradi.
 
 ## Mac’da ochish
-1. Xcode 16+ bilan `AYusufMedia.xcodeproj` ni oching.
+1. Xcode 16+ bilan `RamzFilmMedia.xcodeproj` ni oching.
 2. Signing & Capabilities → Team: o‘z Apple ID’ingiz. Bundle ID band bo‘lsa, o‘zgartiring.
 3. iPhone’ni ulab, Run (▶) bosing.
 

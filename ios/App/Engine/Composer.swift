@@ -34,7 +34,7 @@ final class Compositor: NSObject, AVVideoCompositing {
     let requiredPixelBufferAttributesForRenderContext: [String: Any] = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferMetalCompatibilityKey as String: true]
     let supportsHDRSourceFrames = false
     let supportsWideColorSourceFrames = false
-    private let queue = DispatchQueue(label: "uz.ayusuf.kadr", qos: .userInteractive)
+    private let queue = DispatchQueue(label: "uz.ramzfilm.kadr", qos: .userInteractive)
     private var last: [String: CIImage] = [:]
     private let lock = NSLock()
     private var epoch = 0

@@ -48,26 +48,26 @@
 			containerPortal = 8C47153C54F71118D7C5E2D2 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 580AB4A88C351685678E2FCF;
-			remoteInfo = AYusufMedia;
+			remoteInfo = RamzFilmMedia;
 		};
 		A8CB423D8FCFA4F74ECF4DE5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 8C47153C54F71118D7C5E2D2 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 580AB4A88C351685678E2FCF;
-			remoteInfo = AYusufMedia;
+			remoteInfo = RamzFilmMedia;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		03CA348F47F776807297AEAA /* AYusufMedia.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AYusufMedia.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		03CA348F47F776807297AEAA /* RamzFilmMedia.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RamzFilmMedia.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0421709F29CDC7A7E66996C5 /* Art.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Art.swift; sourceTree = "<group>"; };
 		098F78F33636434BCA246D19 /* Bezak.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Bezak.swift; sourceTree = "<group>"; };
 		0A571006088D75C489E87962 /* ru */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		0B88760750F27C2809AF34E7 /* EditorScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EditorScreen.swift; sourceTree = "<group>"; };
 		146B5325BDDB83CAF4A37274 /* Timeline.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Timeline.swift; sourceTree = "<group>"; };
 		3101DE378D2C7FB94B9AD1A7 /* PCM.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PCM.swift; sourceTree = "<group>"; };
-		4713D71E5370F12C09CA775C /* AYusufMediaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AYusufMediaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4713D71E5370F12C09CA775C /* RamzFilmMediaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RamzFilmMediaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5379CB898491E03E20FBCE3E /* Speech.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Speech.swift; sourceTree = "<group>"; };
 		57246F864173D92B22C9970B /* Common.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Common.swift; sourceTree = "<group>"; };
 		58FE36B1FFC130C6EC50C98C /* uz */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = uz; path = uz.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -93,7 +93,7 @@
 		DB4E20E0126636A6F783FDFD /* Player.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Player.swift; sourceTree = "<group>"; };
 		E72FDF3169D6AB623E78A73E /* Proc.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Proc.swift; sourceTree = "<group>"; };
 		F19D927C87B7A6A67F7DF239 /* ExportScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExportScreen.swift; sourceTree = "<group>"; };
-		F1B4A46A107D0613B203BCE1 /* AYusufMediaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AYusufMediaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F1B4A46A107D0613B203BCE1 /* RamzFilmMediaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RamzFilmMediaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F9776427878D53E2ED94C074 /* Exporter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Exporter.swift; sourceTree = "<group>"; };
 		FE31E484653457C5884171CA /* EditorModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EditorModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -194,9 +194,9 @@
 		957FEA3751B53005E5C0DD0D /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				03CA348F47F776807297AEAA /* AYusufMedia.app */,
-				F1B4A46A107D0613B203BCE1 /* AYusufMediaTests.xctest */,
-				4713D71E5370F12C09CA775C /* AYusufMediaUITests.xctest */,
+				03CA348F47F776807297AEAA /* RamzFilmMedia.app */,
+				F1B4A46A107D0613B203BCE1 /* RamzFilmMediaTests.xctest */,
+				4713D71E5370F12C09CA775C /* RamzFilmMediaUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -238,9 +238,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		580AB4A88C351685678E2FCF /* AYusufMedia */ = {
+		580AB4A88C351685678E2FCF /* RamzFilmMedia */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4B7D775CCE1F3425BBBF9DBD /* Build configuration list for PBXNativeTarget "AYusufMedia" */;
+			buildConfigurationList = 4B7D775CCE1F3425BBBF9DBD /* Build configuration list for PBXNativeTarget "RamzFilmMedia" */;
 			buildPhases = (
 				360AB156DCCA429240B34D48 /* Sources */,
 				EBC5687BB409F589A9BC478D /* Frameworks */,
@@ -251,17 +251,17 @@
 			);
 			dependencies = (
 			);
-			name = AYusufMedia;
+			name = RamzFilmMedia;
 			packageProductDependencies = (
 				7B1D052578FD238528FE271D /* AYCore */,
 			);
-			productName = AYusufMedia;
-			productReference = 03CA348F47F776807297AEAA /* AYusufMedia.app */;
+			productName = RamzFilmMedia;
+			productReference = 03CA348F47F776807297AEAA /* RamzFilmMedia.app */;
 			productType = "com.apple.product-type.application";
 		};
-		99DC22D40419A6F831D1F4F3 /* AYusufMediaUITests */ = {
+		99DC22D40419A6F831D1F4F3 /* RamzFilmMediaUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 5481407B2B3414AB5421BF46 /* Build configuration list for PBXNativeTarget "AYusufMediaUITests" */;
+			buildConfigurationList = 5481407B2B3414AB5421BF46 /* Build configuration list for PBXNativeTarget "RamzFilmMediaUITests" */;
 			buildPhases = (
 				8025FB0120CF6B9AA6509F29 /* Sources */,
 				86D9AFF0BC6609D554BA671C /* Frameworks */,
@@ -272,14 +272,14 @@
 			dependencies = (
 				4BEF5D3685AAD2BA4B2E136B /* PBXTargetDependency */,
 			);
-			name = AYusufMediaUITests;
-			productName = AYusufMediaUITests;
-			productReference = 4713D71E5370F12C09CA775C /* AYusufMediaUITests.xctest */;
+			name = RamzFilmMediaUITests;
+			productName = RamzFilmMediaUITests;
+			productReference = 4713D71E5370F12C09CA775C /* RamzFilmMediaUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
-		C6C702F97419AA578E952053 /* AYusufMediaTests */ = {
+		C6C702F97419AA578E952053 /* RamzFilmMediaTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 2CB4F105EDC29FC70ECE9E88 /* Build configuration list for PBXNativeTarget "AYusufMediaTests" */;
+			buildConfigurationList = 2CB4F105EDC29FC70ECE9E88 /* Build configuration list for PBXNativeTarget "RamzFilmMediaTests" */;
 			buildPhases = (
 				82D9294C78AFE9873574FB78 /* Sources */,
 				DB677DA8750FBA87A7BBCF74 /* Frameworks */,
@@ -290,12 +290,12 @@
 			dependencies = (
 				A7CB9B8983A21C2AE3DC6AE9 /* PBXTargetDependency */,
 			);
-			name = AYusufMediaTests;
+			name = RamzFilmMediaTests;
 			packageProductDependencies = (
 				FDEDAC3F44A4B711CBD55141 /* AYCore */,
 			);
-			productName = AYusufMediaTests;
-			productReference = F1B4A46A107D0613B203BCE1 /* AYusufMediaTests.xctest */;
+			productName = RamzFilmMediaTests;
+			productReference = F1B4A46A107D0613B203BCE1 /* RamzFilmMediaTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -315,7 +315,7 @@
 					};
 				};
 			};
-			buildConfigurationList = B49E68A6580220B185CC9DA5 /* Build configuration list for PBXProject "AYusufMedia" */;
+			buildConfigurationList = B49E68A6580220B185CC9DA5 /* Build configuration list for PBXProject "RamzFilmMedia" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = uz;
 			hasScannedForEncodings = 0;
@@ -335,9 +335,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				580AB4A88C351685678E2FCF /* AYusufMedia */,
-				C6C702F97419AA578E952053 /* AYusufMediaTests */,
-				99DC22D40419A6F831D1F4F3 /* AYusufMediaUITests */,
+				580AB4A88C351685678E2FCF /* RamzFilmMedia */,
+				C6C702F97419AA578E952053 /* RamzFilmMediaTests */,
+				99DC22D40419A6F831D1F4F3 /* RamzFilmMediaUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -446,14 +446,14 @@
 /* Begin PBXTargetDependency section */
 		4BEF5D3685AAD2BA4B2E136B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			name = AYusufMedia;
-			target = 580AB4A88C351685678E2FCF /* AYusufMedia */;
+			name = RamzFilmMedia;
+			target = 580AB4A88C351685678E2FCF /* RamzFilmMedia */;
 			targetProxy = A8CB423D8FCFA4F74ECF4DE5 /* PBXContainerItemProxy */;
 		};
 		A7CB9B8983A21C2AE3DC6AE9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			name = AYusufMedia;
-			target = 580AB4A88C351685678E2FCF /* AYusufMedia */;
+			name = RamzFilmMedia;
+			target = 580AB4A88C351685678E2FCF /* RamzFilmMedia */;
 			targetProxy = 0DBB218FBC30CA6380083F4B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -477,18 +477,18 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.6;
-				PRODUCT_BUNDLE_IDENTIFIER = uz.ayusuf.media.tests;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = uz.ramzfilm.media.tests;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AYusufMedia.app/AYusufMedia";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RamzFilmMedia.app/RamzFilmMedia";
 			};
 			name = Debug;
 		};
@@ -497,18 +497,18 @@
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.6;
-				PRODUCT_BUNDLE_IDENTIFIER = uz.ayusuf.media.uitests;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = uz.ramzfilm.media.uitests;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = AYusufMedia;
+				TEST_TARGET_NAME = RamzFilmMedia;
 			};
 			name = Debug;
 		};
@@ -634,7 +634,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -644,9 +644,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.6;
-				PRODUCT_BUNDLE_IDENTIFIER = uz.ayusuf.media;
-				PRODUCT_NAME = AYusufMedia;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = uz.ramzfilm.media;
+				PRODUCT_NAME = RamzFilmMedia;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
@@ -660,18 +660,18 @@
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.6;
-				PRODUCT_BUNDLE_IDENTIFIER = uz.ayusuf.media.uitests;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = uz.ramzfilm.media.uitests;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = AYusufMedia;
+				TEST_TARGET_NAME = RamzFilmMedia;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -682,18 +682,18 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.6;
-				PRODUCT_BUNDLE_IDENTIFIER = uz.ayusuf.media.tests;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = uz.ramzfilm.media.tests;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AYusufMedia.app/AYusufMedia";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RamzFilmMedia.app/RamzFilmMedia";
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -705,7 +705,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -715,9 +715,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.6;
-				PRODUCT_BUNDLE_IDENTIFIER = uz.ayusuf.media;
-				PRODUCT_NAME = AYusufMedia;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = uz.ramzfilm.media;
+				PRODUCT_NAME = RamzFilmMedia;
 				SDKROOT = iphoneos;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
@@ -728,7 +728,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		2CB4F105EDC29FC70ECE9E88 /* Build configuration list for PBXNativeTarget "AYusufMediaTests" */ = {
+		2CB4F105EDC29FC70ECE9E88 /* Build configuration list for PBXNativeTarget "RamzFilmMediaTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				B3AFB3330595C808C76886F8 /* Release */,
@@ -737,7 +737,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		4B7D775CCE1F3425BBBF9DBD /* Build configuration list for PBXNativeTarget "AYusufMedia" */ = {
+		4B7D775CCE1F3425BBBF9DBD /* Build configuration list for PBXNativeTarget "RamzFilmMedia" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				784142B52D9FA91AAA4ED25C /* Release */,
@@ -746,7 +746,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		5481407B2B3414AB5421BF46 /* Build configuration list for PBXNativeTarget "AYusufMediaUITests" */ = {
+		5481407B2B3414AB5421BF46 /* Build configuration list for PBXNativeTarget "RamzFilmMediaUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				7AA948DC69D3F530F42B51B6 /* Release */,
@@ -755,7 +755,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		B49E68A6580220B185CC9DA5 /* Build configuration list for PBXProject "AYusufMedia" */ = {
+		B49E68A6580220B185CC9DA5 /* Build configuration list for PBXProject "RamzFilmMedia" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				67111DB20D9FF99192DE4878 /* Debug */,

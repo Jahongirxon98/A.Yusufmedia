@@ -60,7 +60,7 @@ fun T(s: String, size: Int = 14, color: Color = C.text, bold: Boolean = false, m
     Text(s, modifier, color, size.sp, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal, maxLines = max, overflow = TextOverflow.Ellipsis, textAlign = align, lineHeight = (size * 1.32f).sp)
 
 @Composable
-fun Logo(size: Dp) = Image(painterResource(R.drawable.logo), "A.Yusuf Media", Modifier.size(size))
+fun Logo(size: Dp) = Image(painterResource(R.drawable.logo), "Ramz-film media", Modifier.size(size))
 
 @Composable
 fun Primary(label: String, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true, onClick: () -> Unit) =

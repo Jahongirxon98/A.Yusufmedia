@@ -2,7 +2,7 @@ import AVFoundation
 import AYCore
 import CoreImage
 import XCTest
-@testable import AYusufMedia
+@testable import RamzFilmMedia
 
 /// Haqiqiy eksport va qayta ishlash sinovlari (simulyator yoki iPhone). Rasmlar /tmp/ay papkasiga tushadi.
 final class EngineTests: XCTestCase {

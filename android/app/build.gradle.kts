@@ -15,11 +15,11 @@ android {
     namespace = "uz.ayusuf.media"
     compileSdk = 35
     defaultConfig {
-        applicationId = "uz.ayusuf.media"
+        applicationId = "uz.ramzfilm.media"
         minSdk = 29
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.0.6"
+        versionCode = 1
+        versionName = "1.0.0"
         ndk { abiFilters += (abi?.split(",") ?: listOf("arm64-v8a", "armeabi-v7a")) }
     }
     signingConfigs {

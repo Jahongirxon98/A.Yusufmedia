@@ -1,4 +1,4 @@
-A.Yusuf Media (iOS): ishlatilgan komponentlar / использованные компоненты
+Ramz-film media (iOS): ishlatilgan komponentlar / использованные компоненты
 
 Dastur Apple tizim kutubxonalarida yozilgan: SwiftUI, AVFoundation, Core Image, Metal, Vision, Speech. Tashqi kod kutubxonasi yo‘q.
 Программа написана на системных библиотеках Apple. Сторонних библиотек кода нет.

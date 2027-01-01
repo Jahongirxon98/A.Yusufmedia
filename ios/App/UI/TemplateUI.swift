@@ -173,7 +173,7 @@ struct TemplatePanel: View {
 
 /// Shablonning kichik rasmi: odamning o‘z kadri shu ko‘rinishda.
 enum Shots {
-    private static let queue = DispatchQueue(label: "uz.ayusuf.namuna", qos: .userInitiated)
+    private static let queue = DispatchQueue(label: "uz.ramzfilm.namuna", qos: .userInitiated)
     static func frame(_ pid: String, _ c: Clip) async -> CGImage? {
         let u = Media.url(pid, c.path)
         if c.isPhoto { return Media.image(u, side: 480) }

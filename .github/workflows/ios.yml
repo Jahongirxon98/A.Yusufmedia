@@ -12,16 +12,16 @@ jobs:
       - name: Yig'ish (iPhone uchun, imzosiz)
         run: |
           cd ios && set -o pipefail
-          xcodebuild -project AYusufMedia.xcodeproj -scheme AYusufMedia -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/build.log | grep -E 'error:|BUILD' || true
+          xcodebuild -project RamzFilmMedia.xcodeproj -scheme RamzFilmMedia -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/build.log | grep -E 'error:|BUILD' || true
           grep -q 'BUILD SUCCEEDED' /tmp/build.log
-          mkdir -p /tmp/ipa/Payload && cp -R /tmp/dd/Build/Products/Release-iphoneos/AYusufMedia.app /tmp/ipa/Payload/ && cd /tmp/ipa && zip -qry AYusufMedia-imzosiz.ipa Payload
+          mkdir -p /tmp/ipa/Payload && cp -R /tmp/dd/Build/Products/Release-iphoneos/RamzFilmMedia.app /tmp/ipa/Payload/ && cd /tmp/ipa && zip -qry RamzFilmMedia-imzosiz.ipa Payload
       - uses: actions/upload-artifact@v4
-        with: { name: AYusufMedia-ipa, path: /tmp/ipa/AYusufMedia-imzosiz.ipa }
+        with: { name: RamzFilmMedia-ipa, path: /tmp/ipa/RamzFilmMedia-imzosiz.ipa }
       - name: Simulyator sinovlari
         run: |
           cd ios; mkdir -p /tmp/ay
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']][-1])")
-          xcodebuild -project AYusufMedia.xcodeproj -scheme AYusufMedia -destination "id=$ID" -derivedDataPath /tmp/dds test 2>&1 | tee /tmp/test.log | grep -E "error:|Test Case.*(passed|failed)|titroq|TEST" | cut -c1-400
+          xcodebuild -project RamzFilmMedia.xcodeproj -scheme RamzFilmMedia -destination "id=$ID" -derivedDataPath /tmp/dds test 2>&1 | tee /tmp/test.log | grep -E "error:|Test Case.*(passed|failed)|titroq|TEST" | cut -c1-400
           grep -q 'TEST SUCCEEDED' /tmp/test.log
       - uses: actions/upload-artifact@v4
         if: always()
