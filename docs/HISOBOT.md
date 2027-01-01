@@ -52,3 +52,8 @@
 - Android: 23 CoreTest + 5 UiTest o‘tgan. «k_» effektlar FFmpeg sinovida yo‘q (GPU kerak), ular emulyatorda eksport va jonli ko‘rinishda ko‘rilgan. R8 (release) yig‘ilma emulyatorda shablon eksportidan o‘tgan.
 - iOS: 17 yadro sinovi, 10 dvigatel sinovi, 3 ekran sinovi simulyatorda o‘tgan.
 - Tekshirilmagan: haqiqiy telefon/iPhone’dagi tezlik va uzoq roliklar.
+
+## 1.0.6, 2027-01-01
+- HDR video 480–1080p ga kichraytirilganda eksport to‘xtardi: kichraytirish filtri (FFmpeg 8.1) rang matritsasini yo‘qotardi. Emulyatorda aynan o‘sha xato takrorlandi va tuzatilgani 5 xil HDR faylda tekshirildi. Moslash baribir o‘tmasa, eksport moslashsiz davom etadi.
+- Montaj uzluksiz: bitta sahnaning ichidan bo‘lak tashlab ulanmaydi (199 shablon × 2 uzunlik × 2 kadr tezligi sinovdan o‘tgan). Kamera keskin burilgan yoki yozuv uzilgan joylar past baholanadi, video boshi va oxiri olinmaydi.
+- Kadri kam (45 dan past) videoda tezlik o‘zgartirilmaydi.
