@@ -1,4 +1,4 @@
-android/keystore.properties
+android/keystore*.properties
 android/local.properties
 *.jks
 build/

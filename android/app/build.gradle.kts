@@ -6,8 +6,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Imzo kaliti kodga qo'shilmaydi: keystore.properties repozitoriydan tashqarida turadi.
-val ksFile = rootProject.file("keystore.properties")
+// Imzo kaliti kodga qo'shilmaydi: keystore-ramz.properties repozitoriydan tashqarida turadi.
+val ksFile = rootProject.file("keystore-ramz.properties")
 val ks = Properties().apply { if (ksFile.exists()) ksFile.inputStream().use { load(it) } }
 val abi = (project.findProperty("abi") as String?)
 
