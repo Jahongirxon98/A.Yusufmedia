@@ -57,3 +57,8 @@
 - HDR video 480–1080p ga kichraytirilganda eksport to‘xtardi: kichraytirish filtri (FFmpeg 8.1) rang matritsasini yo‘qotardi. Emulyatorda aynan o‘sha xato takrorlandi va tuzatilgani 5 xil HDR faylda tekshirildi. Moslash baribir o‘tmasa, eksport moslashsiz davom etadi.
 - Montaj uzluksiz: bitta sahnaning ichidan bo‘lak tashlab ulanmaydi (199 shablon × 2 uzunlik × 2 kadr tezligi sinovdan o‘tgan). Kamera keskin burilgan yoki yozuv uzilgan joylar past baholanadi, video boshi va oxiri olinmaydi.
 - Kadri kam (45 dan past) videoda tezlik o‘zgartirilmaydi.
+
+## Ramz-film media 1.0.0, 2027-01-01 (`ramz-film` shoxi)
+- A.Yusuf Media 1.0.6 asosida alohida ilova: nom, belgi, logotip, ID `uz.ramzfilm.media`, o‘z imzosi. Imkoniyatlari bir xil.
+- A.Yusuf Media `main` shoxida o‘zgarishsiz. Ikkala ilova bitta telefonda yonma-yon turadi (emulyatorda tekshirildi), loyihalari alohida.
+- Ichki kod paketi nomi (`uz.ayusuf.media`) almashtirilmadi, ekranda ko‘rinmaydi.
