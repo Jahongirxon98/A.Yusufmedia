@@ -69,7 +69,7 @@ fun PreviewBox(pv: Preview, modifier: Modifier = Modifier, sel: String = "", tou
                 if (moved) tc?.end() else tc?.tap(d.position.x / W, d.position.y / H, hit)
             }
         })) {
-            Segments(pv, w, h, W, H, onRelink)
+            if (p.gl) GlBox(pv, onRelink) else Segments(pv, w, h, W, H, onRelink)
             Layers(pv, W, H, sel)
         }
     }
@@ -77,7 +77,7 @@ fun PreviewBox(pv: Preview, modifier: Modifier = Modifier, sel: String = "", tou
 
 private fun hit(p: Project, t: Long, x: Float, y: Float, W: Float, H: Float, sel: String): String? {
     fun inside(l: Layer): Boolean {
-        val s = p.startOf(l); if (t < s || t >= p.endOf(l)) return false; val k = Keys.at(l.keys, t - s, l.base); val (w, h) = sizeOf(l, k.s, W, H); val a = -k.r * PI / 180; val dx = x - k.x * W; val dy = y - k.y * H
+        val s = p.startOf(l); if (l.kind == LayerKind.BEZAK || t < s || t >= p.endOf(l)) return false; val k = Keys.at(l.keys, t - s, l.base); val (w, h) = sizeOf(l, k.s, W, H); val a = -k.r * PI / 180; val dx = x - k.x * W; val dy = y - k.y * H
         val u = dx * cos(a) - dy * sin(a); val v = dx * sin(a) + dy * cos(a); return abs(u) <= max(w / 2, 40f) && abs(v) <= max(h / 2, 40f)
     }
     p.layers.firstOrNull { it.id == sel && inside(it) }?.let { return it.id }; return p.layers.lastOrNull { inside(it) }?.id
@@ -88,11 +88,19 @@ fun sizeOf(l: Layer, s: Float, W: Float, H: Float): Pair<Float, Float> {
     return when (l.kind) {
         LayerKind.IMAGE, LayerKind.VIDEO -> Render.mediaSize(l, b.roundToInt(), s)
         LayerKind.MEME -> (b * .5f * s).let { it to it * Memes.find(Memes.idOf(l)).hw }
-        else -> { val z = b * (if (l.kind == LayerKind.EMOJI) .16f else .065f) * s; val ls = l.text.split('\n'); min(W * .92f * max(1f, s), ls.maxOf { it.length } * z * .58f) + z * .8f to ls.size * z * 1.3f + z * .4f }
+        LayerKind.BEZAK -> W to H
+        else -> if (l.kst.isNotEmpty()) uz.ayusuf.media.gl.Bezak().box(Kesma.txt(l, 0, 1).also { it.size = s * .065f }, W, H).let { it.w + b * .04f to it.h + b * .02f } else { val z = b * (if (l.kind == LayerKind.EMOJI) .16f else .065f) * s; val ls = l.text.split('\n'); min(W * .92f * max(1f, s), ls.maxOf { it.length } * z * .58f) + z * .8f to ls.size * z * 1.3f + z * .4f }
     }
 }
 
 // ---------------- Kliplar ----------------
+/** Shablonli loyiha: kliplar, o‘tish va effektlar OpenGL oynasida chiziladi. */
+@Composable
+private fun GlBox(pv: Preview, onRelink: ((String) -> Unit)?) {
+    val e = pv.engine(); VideoView(e.view, null, Modifier.fillMaxSize()); val c = pv.activeSegs().firstOrNull()?.clip ?: return; val ok = remember(c.path) { File(c.path).exists() }
+    if (!ok) Column(Modifier.fillMaxSize().background(C.card), Arrangement.Center, Alignment.CenterHorizontally) { Icon(I.warn, null, Modifier.size(30.dp), C.bad); T(tr("Fayl topilmadi", "Файл не найден"), 14, bold = true); T(c.name, 12, C.dim, max = 2); if (onRelink != null) { Spacer(Modifier.height(10.dp)); Ghost(tr("Qayta bog‘lash", "Привязать заново"), icon = I.link) { onRelink(c.path) } } }
+    else if (e.failed) Box(Modifier.fillMaxSize().background(C.card), Alignment.Center) { T(tr("Bu telefon shablon ko‘rinishini chiza olmadi", "Этот телефон не смог показать шаблон"), 13, C.dim) }
+}
 @Composable
 private fun Segments(pv: Preview, w: Dp, h: Dp, W: Float, H: Float, onRelink: ((String) -> Unit)?) {
     val act = pv.activeSegs(); if (act.isEmpty()) return
@@ -204,6 +212,14 @@ private const val CHROMA = "uniform shader content;uniform float3 k;uniform floa
 
 @Composable
 private fun LayerView(pv: Preview, l: Layer, s: Long, e: Long, W: Float, H: Float, on: Boolean) {
+    if (l.kind == LayerKind.BEZAK || l.kst.isNotEmpty()) {
+        val bz = remember { uz.ayusuf.media.gl.Bezak() }; val now = pv.t
+        Canvas(Modifier.fillMaxSize()) { drawIntoCanvas { c -> val n = c.nativeCanvas; bz.on(n, size.width, size.height)
+            if (l.kind == LayerKind.BEZAK) bz.over(l.text, (now - s) / 1e6, (e - s) / 1e6, l.beat.toDouble()) else { val q = Keys.at(l.keys, now - s, l.base); val a = Render.anim(l, now - s, e - s); val o = (q.o * a.o).coerceIn(0f, 1f); val x = Kesma.txt(l, s, e); x.x = q.x + a.dx; x.y = q.y + a.dy; x.size = q.s * a.s * .065f; x.rot = (q.r * PI / 180).toFloat()
+                val sv = if (o < .999f) n.saveLayerAlpha(null, (o * 255).toInt()) else n.save(); bz.text(x, now / 1e6); n.restoreToCount(sv)
+                if (on) { val (w, h) = sizeOf(l, q.s, size.width, size.height); val z = n.save(); n.rotate(q.r, q.x * size.width, q.y * size.height); n.drawRect(q.x * size.width - w / 2, q.y * size.height - h / 2, q.x * size.width + w / 2, q.y * size.height + h / 2, android.graphics.Paint(1).apply { style = android.graphics.Paint.Style.STROKE; color = -1; strokeWidth = 4f }); n.restoreToCount(z) } } } }
+        return
+    }
     val t = pv.t - s; val k = Keys.at(l.keys, t, l.base); val an = Render.anim(l, t, e - s); val base = min(W, H).roundToInt(); val den = LocalDensity.current.density
     val rs = if (l.keys.size > 1) max(.2f, l.keys.maxOf { it.s }) else k.s
     val exists = remember(l.path) { l.path.isEmpty() || File(l.path).exists() }

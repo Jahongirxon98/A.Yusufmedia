@@ -110,7 +110,7 @@ object Render {
         LayerKind.EMOJI -> text(l.text.ifEmpty { "⭐" }, l.copy(outline = false, bgOn = false, shadow = false, font = 0, bold = false), base * .16f * s, canvasW * 4f, -1, -1f)
         LayerKind.IMAGE -> image(l, base, s)
         LayerKind.MEME -> Memes.render(l, max(8, (base * .5f * s).roundToInt()), t)
-        LayerKind.VIDEO -> null
+        LayerKind.VIDEO, LayerKind.BEZAK -> null
     }
 
     private fun image(l: Layer, base: Int, s: Float): Bitmap? {

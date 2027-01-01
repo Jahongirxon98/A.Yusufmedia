@@ -188,4 +188,47 @@ class CoreTest {
         Store.saveTo(d, p); assertEquals(p, Store.loadFrom(d)); Store.saveTo(d, p.copy(name = "2")); File(d, "project.json").writeText("{buzilgan"); assertEquals("Sinov", Store.loadFrom(d)!!.name)
         val m = p.copy(clips = p.clips.take(1)); try { runBlocking { Exporter.export(m, ExportOpts(), tmp, File(out, "yoq.mp4")) {} }; fail() } catch (e: FfError) { assertTrue(e.message!!.contains("topilmadi")) }; assertFalse(File(out, "yoq.mp4").exists())
     }
+
+    /** Kesmadan ko‘chirilgan shablonlar: hammasi yig‘iladi, kesimlar urishda turadi, sakratadigan harakat yo‘q. */
+    @Test fun kesmaShablonlar() {
+        fun v(i: Int, d: Long) = Kesma.Media(Clip(path = "/v$i.mp4", srcDurUs = d, width = 1920, height = 1080), List(12) { Analyzer.Frame(d * it / 12, 120f, 10f, 5f, IntArray(64) { q -> q * (it + 1) % 90 }, .3f).also { f -> f.score = (it % 5) / 5f } })
+        assertEquals(121, Kesma.recipes.size); val sets = listOf(listOf(v(1, 20 * US)), listOf(v(1, 20 * US), v(2, 3 * US), v(3, 900_000)), List(7) { v(it, (4 + it) * US) })
+        val ban = setOf("pulse", "punch", "strobe", "shake", "k_pulse", "k_punch", "k_strobe", "k_shake", "k_pop")
+        for (r in Templates.all) for ((si, ms) in sets.withIndex()) for (seed in 0..1) {
+            val p = Kesma.build(null, "t", "t", ms, Kesma.Pick(listOf(r.id), seed)); val b = Music.find(r.music)?.beatUs ?: 500_000.0
+            assertTrue("${r.id} $si", p.clips.isNotEmpty() && p.gl || r.kesma.isEmpty()); var t = 0.0
+            for (s in p.segs) { val c = s.clip; assertTrue("${r.id} manba ${c.inUs} ${c.outUs} ${c.srcDurUs}", c.inUs >= 0 && c.outUs <= c.srcDurUs + 2 && c.outUs > c.inUs); assertTrue(c.motion !in ban && c.effect !in ban)
+                if (s.index > 0 && si < 2) { val cut = s.startUs + p.segs[s.index - 1].overlapUs / 2; val x = cut / b * 4; assertTrue("${r.id} kesim urishdan chetda: $cut ${x}", kotlin.math.abs(x - Math.round(x)) < .05) } }
+            for (l in p.layers) assertTrue("${r.id} ${l.text}", l.startUs >= 0 && l.endUs <= p.totalUs + 1000 && l.endUs > l.startUs)
+            val q = Project.of(JSONObject(p.toJson().toString())); assertEquals(p.clips, q.clips); assertEquals(p.layers, q.layers)
+            if (r.kesma.isNotEmpty()) for (c in p.clips) { assertTrue(c.filter == "none" || Kesma.filters.containsKey(c.filter)); assertTrue(c.effect == "none" || Kesma.cfx.any { it.id == c.effect }); assertTrue(c.transition, c.transition == "none" || Kesma.tr.any { it.id == c.transition }); assertTrue(c.motion, c.motion == "none" || Kesma.kb.any { it.id == c.motion }) }
+        }
+        // Bir nechta shablon birga: har biri o‘z ulushida
+        val many = Kesma.build(null, "t", "t", sets[2], Kesma.Pick(listOf("k_zarba", "k_vhs", Templates.base[0].id, "k_toy"))); assertEquals(setOf("k_zarba", "k_vhs", "", "k_toy"), many.clips.map { it.tpl }.toSet()); assertTrue(many.totalUs in 24 * US..32 * US)
+        // Qo‘lda qo‘shilgan qatlam boshqa shablon tanlanganda ham qoladi
+        val my = Layer(kind = LayerKind.TEXT, text = "o‘zim", endUs = US); val next = Kesma.build(null, "t", "t", sets[0], Kesma.Pick(listOf("k_neon")), keep = many.copy(layers = many.layers + my)); assertTrue(next.layers.contains(my)); assertTrue(next.layers.none { it.auto && it in many.layers })
+        assertEquals(Kesma.Pick(listOf("a", "b"), 3, false).json(), Kesma.Pick.of(Kesma.Pick(listOf("a", "b"), 3, false).json())!!.json())
+        for (i in 0..20) for (k in listOf("in", "out", "hero", "none")) { val x = i / 20.0; assertTrue(Scene.ramp(k, x) <= Scene.ramp(k, x + .05) + 1e-9) }; assertEquals(1.0, Scene.ramp("hero", 1.0), 1e-9)
+    }
+    @Test fun sahna() {
+        val p = Kesma.build(null, "t", "t", listOf(Kesma.Media(Clip(path = "/v.mp4", srcDurUs = 20 * US, width = 1920, height = 1080), emptyList())), Kesma.Pick(listOf("k_neon"))); var two = 0
+        for (t in 0..p.totalUs step 33_333) { val s = Scene.at(p, t, 270, 480)!!; if (s.b != null) two++; assertTrue(s.a.srcUs in 0..20 * US); assertTrue(s.frame.pr in 0f..1f) }; assertTrue(two > 10)
+        // Kesish + burish xaritasi: chap yuqori burchak to‘g‘ri nuqtadan olinadi
+        val c = Clip(path = "/v.mp4", srcDurUs = US, width = 1920, height = 1080, rotate = 90, cropL = .5f, fill = true); val l = Scene.at(Project(name = "", clips = listOf(c)), 0, 100, 100)!!.a.l; assertEquals(0f, l.o[0], 1e-4f); assertEquals(.5f, l.o[1], 1e-4f)
+        // O‘z kliplariga bezak qo‘shilsa ham ko‘rinish saqlanadi
+        val g = Project(name = "", clips = listOf(c.copy(filter = "warm", effect = "blur")), layers = listOf(Layer(kind = LayerKind.BEZAK, text = "snow"))); assertTrue(g.gl); val f = Scene.at(g, 0, 100, 100)!!.frame; assertEquals(1f, f.v("blur"), 0f); assertEquals(1.1f, f.cm[0], .01f)
+    }
+    @Test fun bezaklar() { val b = android.graphics.Bitmap.createBitmap(180, 320, android.graphics.Bitmap.Config.ARGB_8888); val c = android.graphics.Canvas(b)
+        for (o in Kesma.ov) { b.eraseColor(0); uz.ayusuf.media.gl.Bezak().on(c, 180f, 320f).over(o.id, 2.35, 6.0, .5); val px = IntArray(180 * 320); b.getPixels(px, 0, 180, 0, 0, 180, 320); assertTrue(o.id, px.count { it ushr 24 > 0 } > 30) }
+        for (s in Kesma.styles) for (a in Kesma.anim) { b.eraseColor(0); uz.ayusuf.media.gl.Bezak().on(c, 180f, 320f).text(Kesma.txt(Layer(kind = LayerKind.TEXT, text = "Salom dunyo", kst = s.id, textAnim = a.id, endUs = 4 * US), 0, 4 * US), 2.0); val px = IntArray(180 * 320); b.getPixels(px, 0, 180, 0, 0, 180, 320); assertTrue("${s.id} ${a.id}", px.count { it ushr 24 > 0 } > 30) } }
+
+    /** iOS bilan bir xillikni tekshirish uchun namunalar (fixtures/kesma_*.json) va yozuv almashtirish. */
+    @Test fun kesmaNamunalari() {
+        val md = List(3) { Kesma.Media(Clip(path = "/v$it.mp4", srcDurUs = (4 + it * 3L) * US, width = 1920, height = 1080), emptyList()) }; val dir = File("../../fixtures")
+        for ((n, k) in mapOf("zarba" to Kesma.Pick(listOf("k_zarba")), "toy" to Kesma.Pick(listOf("k_toy"), 2), "aralash" to Kesma.Pick(listOf("k_vhs", "k_plyonka", "ay-01"), 1), "jahon" to Kesma.Pick(listOf("k_tezlik"), 1))) { val p = Kesma.build(null, "t", "t", md, k); if (dir.exists()) File(dir, "kesma_$n.json").writeText(p.toJson().toString()) }
+        val p = Kesma.build(null, "t", "t", md, Kesma.Pick(listOf("k_zarba"))); val l = p.layers.first { Kesma.captionNo(it) == 0 }; val q = Kesma.caption(p, l.id, "MENING"); val k = Kesma.Pick.of(q.recipe)!!; assertEquals("MENING", k.own[0])
+        val r = Kesma.build(null, "t", "t", md, Kesma.Pick(listOf("k_neon"), own = k.own), keep = q); assertEquals(listOf("MENING"), r.layers.filter { it.kind == LayerKind.TEXT }.map { it.text })
+        val z = Kesma.caption(r, r.layers.first { it.kind == LayerKind.TEXT }.id, ""); assertTrue(z.layers.none { it.kind == LayerKind.TEXT }); assertTrue(Kesma.build(null, "t", "t", md, Kesma.Pick.of(z.recipe)!!).layers.none { it.kind == LayerKind.TEXT })
+        assertTrue(Kesma.build(null, "t", "t", md, Kesma.Pick(listOf("k_neon"), captions = false)).layers.none { it.kind == LayerKind.TEXT }); assertEquals(listOf("ay-01"), Kesma.Pick.of(Templates.find("ay-01")!!.json.toString())!!.ids)
+    }
 }

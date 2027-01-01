@@ -8,15 +8,21 @@ public struct FilterPreset: Identifiable, Sendable {
 }
 
 public enum Looks {
+    private static func named(_ l: [Kesma.Opt]) -> [Named] { l.map { Named($0.id, $0.title.uz, $0.title.ru) } }
+    public static var filters: [FilterPreset] { ownFilters + Kesma.filterNames.map { FilterPreset($0.id, $0.title.uz, $0.title.ru) } }
+    public static var effects: [Named] { ownEffects + named(Kesma.cfx) }
+    public static var motions: [Named] { ownMotions + named(Kesma.kb) }
+    public static var transitions: [Named] { ownTransitions + named(Kesma.tr) }
+    public static var textAnimsK: [Named] { named(Kesma.anim) }
     static let mono = [0.3, 0.59, 0.11, 0.3, 0.59, 0.11, 0.3, 0.59, 0.11]
-    public static let filters = [FilterPreset("none", "Asl", "Оригинал"), .init("warm", "Iliq", "Тёплый", [1.1, 0, 0, 0, 1.02, 0, 0, 0, 0.85], s: 1.1), .init("cool", "Sovuq", "Холодный", [0.9, 0, 0, 0, 1, 0, 0, 0, 1.12]),
+    static let ownFilters = [FilterPreset("none", "Asl", "Оригинал"), .init("warm", "Iliq", "Тёплый", [1.1, 0, 0, 0, 1.02, 0, 0, 0, 0.85], s: 1.1), .init("cool", "Sovuq", "Холодный", [0.9, 0, 0, 0, 1, 0, 0, 0, 1.12]),
         .init("cine", "Kino", "Кино", [1.08, 0, 0, 0, 1, 0.02, 0, 0.04, 0.98], c: 1.15, s: 0.88), .init("retro", "Retro", "Ретро", [0.75, 0.25, 0.05, 0.15, 0.8, 0.05, 0.1, 0.2, 0.6], b: 0.03, c: 0.92, s: 0.85), .init("mono", "Qora-oq", "Ч/б", mono),
         .init("vivid", "Yorqin", "Яркий", c: 1.1, s: 1.4), .init("gold", "Oltin", "Золото", [1.15, 0, 0, 0, 1.05, 0, 0, 0, 0.8], s: 1.1), .init("noir", "Nuar", "Нуар", mono, b: -0.03, c: 1.4), .init("sepia", "Sepiya", "Сепия", [0.39, 0.77, 0.19, 0.35, 0.69, 0.17, 0.27, 0.53, 0.13]),
         .init("fade", "So‘lg‘in", "Выцвет", b: 0.06, c: 0.8, s: 0.75), .init("drama", "Drama", "Драма", b: -0.03, c: 1.35, s: 0.75), .init("pink", "Pushti", "Розовый", [1.08, 0, 0, 0, 0.95, 0, 0, 0, 1.05], s: 1.05), .init("forest", "Yashil", "Лес", [0.92, 0, 0, 0, 1.08, 0, 0, 0, 0.92], s: 1.1),
         .init("night", "Tun", "Ночь", [0.8, 0, 0, 0, 0.9, 0, 0, 0, 1.2], b: -0.05, c: 1.1), .init("pastel", "Pastel", "Пастель", b: 0.08, c: 0.85, s: 0.6), .init("sunset", "Shafaq", "Закат", [1.12, 0.05, 0, 0, 0.95, 0, 0.05, 0, 0.95], c: 1.05, s: 1.2)]
-    public static let effects = [Named("none", "Yo‘q", "Нет"), Named("blur", "Xira", "Размытие"), Named("bars", "Kino polosa", "Кинополосы"), Named("grain", "Donador", "Зерно"), Named("vhs", "VHS", "VHS"), Named("negate", "Negativ", "Негатив"), Named("shake", "Silkinish", "Тряска"), Named("glow", "Porlash", "Свечение"), Named("mirror", "Oyna", "Зеркало"), Named("strobe", "Miltillash", "Мерцание")]
-    public static let motions = [Named("none", "Yo‘q", "Нет"), Named("zoom_in", "Yaqinlashish", "Приближение"), Named("zoom_out", "Uzoqlashish", "Отдаление"), Named("pan", "Yonga siljish", "Панорама"), Named("pulse", "Puls", "Пульс"), Named("punch", "Zarb", "Удар")]
-    public static let transitions = [Named("none", "Oddiy kesim", "Склейка"), Named("fade", "Mayin", "Плавный"), Named("fadewhite", "Chaqnash", "Вспышка"), Named("fadeblack", "Qorong‘idan", "Из чёрного"), Named("vertopen", "Parda", "Занавес"), Named("circleopen", "Doira", "Круг"), Named("wipeup", "Pastdan", "Снизу"), Named("blinds", "Jalyuzi", "Жалюзи"),
+    static let ownEffects = [Named("none", "Yo‘q", "Нет"), Named("blur", "Xira", "Размытие"), Named("bars", "Kino polosa", "Кинополосы"), Named("grain", "Donador", "Зерно"), Named("vhs", "VHS", "VHS"), Named("negate", "Negativ", "Негатив"), Named("shake", "Silkinish", "Тряска"), Named("glow", "Porlash", "Свечение"), Named("mirror", "Oyna", "Зеркало"), Named("strobe", "Miltillash", "Мерцание")]
+    static let ownMotions = [Named("none", "Yo‘q", "Нет"), Named("zoom_in", "Yaqinlashish", "Приближение"), Named("zoom_out", "Uzoqlashish", "Отдаление"), Named("pan", "Yonga siljish", "Панорама"), Named("pulse", "Puls", "Пульс"), Named("punch", "Zarb", "Удар")]
+    static let ownTransitions = [Named("none", "Oddiy kesim", "Склейка"), Named("fade", "Mayin", "Плавный"), Named("fadewhite", "Chaqnash", "Вспышка"), Named("fadeblack", "Qorong‘idan", "Из чёрного"), Named("vertopen", "Parda", "Занавес"), Named("circleopen", "Doira", "Круг"), Named("wipeup", "Pastdan", "Снизу"), Named("blinds", "Jalyuzi", "Жалюзи"),
         Named("dissolve", "Erish", "Растворение"), Named("slideleft", "Siljish ←", "Сдвиг ←"), Named("slideright", "Siljish →", "Сдвиг →"), Named("slideup", "Siljish ↑", "Сдвиг ↑"), Named("slidedown", "Siljish ↓", "Сдвиг ↓"), Named("wipeleft", "Surish ←", "Шторка ←"), Named("wiperight", "Surish →", "Шторка →"), Named("smoothleft", "Silliq ←", "Мягкий ←"), Named("smoothright", "Silliq →", "Мягкий →"),
         Named("circleclose", "Doira yopilish", "Круг внутрь"), Named("radial", "Radial", "Радиальный"), Named("zoomin", "Kattalashish", "Наезд"), Named("pixelize", "Piksel", "Пиксели"), Named("hblur", "Xira o‘tish", "Размытие"), Named("diagtl", "Diagonal", "Диагональ"), Named("squeezev", "Siqilish", "Сжатие"), Named("rectcrop", "To‘rtburchak", "Прямоугольник")]
     public static let voiceFx = [Named("none", "Yo‘q", "Нет"), Named("robot", "Robot", "Робот"), Named("chipmunk", "Multfilm", "Мульт"), Named("deep", "Yo‘g‘on", "Низкий"), Named("monster", "Maxluq", "Монстр"), Named("echo", "Aks-sado", "Эхо"), Named("hall", "Zal", "Зал"), Named("phone", "Telefon", "Телефон"), Named("radio", "Radio", "Радио"), Named("megaphone", "Megafon", "Мегафон"), Named("underwater", "Suv ostida", "Под водой")]
@@ -26,7 +32,7 @@ public enum Looks {
     public static let layerOut = [Named("none", "Yo‘q", "Нет"), Named("fade", "Yo‘qolish", "Исчезание"), Named("pop", "Kichrayib", "Сжатие"), Named("slidedown", "Pastga", "Вниз"), Named("slideleft", "Chapga", "Влево")]
     public static let textAnims = [Named("none", "Yo‘q", "Нет"), Named("typewriter", "Yozuv mashinkasi", "Печать"), Named("karaoke", "Karaoke", "Караоке")]
 
-    public static func filter(_ id: String) -> FilterPreset { filters.first { $0.id == id } ?? filters[0] }
+    public static func filter(_ id: String) -> FilterPreset { ownFilters.first { $0.id == id } ?? ownFilters[0] }
     /// 3×3 aralashtirish, yorug‘lik, kontrast, to‘yinganlik: Android bilan bir xil hisob.
     public static func combine(_ c: Clip) -> (mix: [Double], b: Double, c: Double, s: Double) {
         let f = filter(c.filter), a = min(1, max(0, c.filterAmount)); var x = (0..<9).map { FilterPreset.ident[$0] + (f.mix[$0] - FilterPreset.ident[$0]) * a }; let w = c.adjust.warmth * 0.12

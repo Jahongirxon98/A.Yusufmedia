@@ -89,7 +89,7 @@ enum Composer {
         var s = "\(p.id)|\(p.aspect)|\(p.duck)|\(p.totalUs)"
         for g in p.segs {
             let c = g.clip
-            s += "|\(c.id),\(c.path),\(c.inUs),\(c.outUs),\(c.speed),\(g.overlapUs),\(c.audioFx),\(c.denoise),\(c.volume),\(c.muted)"
+            s += "|\(c.id),\(c.path),\(c.inUs),\(c.outUs),\(c.speed),\(g.overlapUs),\(c.audioFx),\(c.denoise),\(c.volume),\(c.muted),\(c.ramp)"
         }
         for l in p.layers where l.kind == .video { s += "|\(l.id),\(l.path),\(p.start(l)),\(p.end(l)),\(l.inUs),\(l.speed),\(l.volume)" }
         for a in p.audios { s += "|\(a.path),\(a.startUs),\(a.inUs),\(a.outUs),\(a.audioFx),\(a.denoise),\(a.volume),\(a.muted),\(a.voice),\(a.fadeInUs),\(a.fadeOutUs)" }
@@ -134,12 +134,27 @@ enum Composer {
             while lanes.count <= i { lanes.append(comp.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid)!) }
             return lanes[i]
         }
-        func addVideo(_ u: URL, _ id: String, from: Us, need: Us, start: Us, end: Us, lane k: Int) async throws -> Bool {
+        func addVideo(_ u: URL, _ id: String, from: Us, need: Us, start: Us, end: Us, lane k: Int, ramp: String = "none") async throws -> Bool {
             let a = AVURLAsset(url: u, options: precise)
             guard let t = try? await a.loadTracks(withMediaType: .video).first, let (m, tr) = try? await t.load(.preferredTransform, .timeRange) else { return false }
             let s = tr.start.us + min(from, max(0, tr.duration.us - 1)), len = min(need, tr.end.us - s)
             guard len > 0 else { return false }
             let c = lane(k)
+            if ramp != "none" {
+                // Egri chiziq mayda bo‘laklarga bo‘linadi, har biri o‘z tezligida
+                let n = 16, total = Double(end - start)
+                var at = start
+                for i in 0..<n {
+                    let a = Us(Double(len) * KScene.ramp(ramp, Double(i) / Double(n))), b = Us(Double(len) * KScene.ramp(ramp, Double(i + 1) / Double(n))), next = start + Us(total * Double(i + 1) / Double(n))
+                    if b - a > 500, next > at {
+                        try c.insertTimeRange(CMTimeRange(start: CMTime(us: s + a), duration: CMTime(us: b - a)), of: t, at: CMTime(us: at))
+                        c.scaleTimeRange(CMTimeRange(start: CMTime(us: at), duration: CMTime(us: b - a)), toDuration: CMTime(us: next - at))
+                    }
+                    at = next
+                }
+                pieces.append(Piece(id: id, start: start, end: end, track: c.trackID, orient: orientation(m)))
+                return true
+            }
             try c.insertTimeRange(CMTimeRange(start: CMTime(us: s), duration: CMTime(us: len)), of: t, at: CMTime(us: start))
             // Manba sal qisqa bo‘lsa ham tezlik o‘zgarmaydi, oxirgi kadr ushlab turiladi
             let out = Us((Double(len) * Double(end - start) / Double(need)).rounded())
@@ -174,7 +189,7 @@ enum Composer {
             if c.isPhoto { continue }
             // Klip oxiriga bir kadr zaxira: yaxlitlashda bo‘sh kadr chiqmaydi
             let spare = min(Us(40_000 * c.speed), max(0, c.srcDurUs - c.outUs)), tail = Us(Double(spare) / c.speed)
-            if !(try await addVideo(u, c.id, from: c.inUs, need: c.outUs - c.inUs + spare, start: s.startUs, end: s.endUs + tail, lane: s.index % 2)) { missing.append(c.path); continue }
+            if !(try await addVideo(u, c.id, from: c.inUs, need: c.outUs - c.inUs + spare, start: s.startUs, end: s.endUs + tail, lane: s.index % 2, ramp: c.ramp)) { missing.append(c.path); continue }
             if c.hasAudio, !c.muted, c.volume > 0 {
                 let f = try await PCM.processed(u, fx: c.audioFx, denoise: c.denoise, gain: c.volume)
                 // Bitta videoning uzluksiz davomi bo‘lsa, ulanish joyida ovoz pasaymaydi

@@ -33,7 +33,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-sealed interface Mode { data object Auto : Mode; data object Manual : Mode; class Tpl(val r: Recipe) : Mode }
+sealed interface Mode { data object Auto : Mode; data object Manual : Mode; class Tpl(val rs: List<Recipe>) : Mode { val r get() = rs[0]; val kesma get() = rs.size > 1 || r.kesma.isNotEmpty(); val title get() = if (rs.size == 1) r.title.s else tr("${rs.size} ta shablon", "Шаблонов: ${rs.size}") } }
 fun newName() = tr("Loyiha ", "Проект ") + SimpleDateFormat("dd.MM HH:mm", Locale.US).format(Date())
 
 @Composable
@@ -47,14 +47,17 @@ fun TrayScreen(mode: Mode, pid: String, clips: List<Clip>, setClips: (List<Clip>
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(50)) { if (it.isNotEmpty()) take(it) }
     val docs = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) take(it) }
     LaunchedEffect(Unit) { if (auto) { auto = false; pick.launch(VISUAL) } }; BackHandler(!busy.on, onBack)
-    fun make(total: Long? = null) { val r = (mode as? Mode.Tpl)?.r; busy.run(tr("Loyiha yig‘ilmoqda", "Собираем проект")) { on ->
+    fun makeK(m: Mode.Tpl) = busy.run(tr("Loyiha yig‘ilmoqda", "Собираем проект")) { on ->
+        val p = withContext(Dispatchers.Default) { val md = Kesma.media(Store.tmp(ctx), cur) { i -> on(i.toFloat() / cur.size, tr("Eng yaxshi joylar tanlanmoqda ${i + 1}/${cur.size}", "Выбираем лучшие места ${i + 1}/${cur.size}")) }; Kesma.build(ctx, pid, m.title, md, Kesma.Pick(m.rs.map { it.id })) }
+        withContext(Dispatchers.IO) { Store.save(ctx, p); Store.writeCover(ctx, p) }; onNext(p) }
+    fun make(total: Long? = null) { (mode as? Mode.Tpl)?.let { if (it.kesma) { makeK(it); return } }; val r = (mode as? Mode.Tpl)?.r; busy.run(tr("Loyiha yig‘ilmoqda", "Собираем проект")) { on ->
         val p = withContext(Dispatchers.Default) { if (r != null) { val st = LongArray(cur.size) { -1 }; cur.forEach { if (!it.isPhoto) Analyzer.start(Store.tmp(ctx), it) }
             for ((i, c) in cur.withIndex()) if (!c.isPhoto) { on(i.toFloat() / cur.size, tr("Eng yaxshi joylar tanlanmoqda ${i + 1}/${cur.size}", "Выбираем лучшие места ${i + 1}/${cur.size}")); val f = runCatching { Analyzer.analyze(Store.tmp(ctx), c) }.getOrDefault(emptyList()); st[i] = Analyzer.windows(f, c.srcDurUs, minOf(c.srcDurUs, (total ?: r.durUs) / cur.size + 300_000))[0].first }
             Templates.build(ctx, pid, r.title.s, cur, r, total ?: r.durUs, start = { i, _ -> maxOf(0, st[i]) }) } else Project(id = pid, name = newName(), clips = cur.map { it.copy(id = newId()) }) }
         withContext(Dispatchers.IO) { Store.save(ctx, p); Store.writeCover(ctx, p) }; onNext(p) } }
     Box(Modifier.fillMaxSize().background(C.bg)) { Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        Top(when (mode) { is Mode.Tpl -> mode.r.title.s; Mode.Auto -> tr("Avtomontaj", "Автомонтаж"); else -> tr("Yangi loyiha", "Новый проект") }, onBack)
-        T(when { clips.isEmpty() -> tr("Foto va videolarni belgilang", "Отметьте фото и видео"); mode is Mode.Tpl -> tr("Tanlandi: ${clips.size}. Tavsiya: ${mode.r.assets} ta. Bosib turib tartiblang.", "Выбрано: ${clips.size}. Рекомендуем: ${mode.r.assets}. Удерживайте, чтобы переставить."); else -> tr("Tanlandi: ${clips.size}. Bosib turib tartiblang.", "Выбрано: ${clips.size}. Удерживайте, чтобы переставить.") }, 13, C.dim, modifier = Modifier.padding(horizontal = 18.dp))
+        Top(when (mode) { is Mode.Tpl -> mode.title; Mode.Auto -> tr("Avtomontaj", "Автомонтаж"); else -> tr("Yangi loyiha", "Новый проект") }, onBack)
+        T(when { clips.isEmpty() -> tr("Foto va videolarni belgilang", "Отметьте фото и видео"); mode is Mode.Tpl && !mode.kesma -> tr("Tanlandi: ${clips.size}. Tavsiya: ${mode.r.assets} ta. Bosib turib tartiblang.", "Выбрано: ${clips.size}. Рекомендуем: ${mode.r.assets}. Удерживайте, чтобы переставить."); else -> tr("Tanlandi: ${clips.size}. Bosib turib tartiblang.", "Выбрано: ${clips.size}. Удерживайте, чтобы переставить.") }, 13, C.dim, modifier = Modifier.padding(horizontal = 18.dp))
         if (bad.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(16.dp, 8.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF331A18)).padding(14.dp)) { bad.forEach { T("• $it", 13, C.bad) }; T(tr("Qolgan fayllar joyida. Shu faylni boshqasi bilan almashtiring.", "Остальные файлы на месте. Замените этот файл другим."), 12, C.dim) }
         Grid(clips, setClips, Modifier.weight(1f)) { pick.launch(VISUAL) }
         Row(Modifier.fillMaxWidth().padding(16.dp, 8.dp), Arrangement.spacedBy(8.dp)) { Ghost(tr("Galereya", "Галерея"), Modifier.weight(1f), I.photo) { pick.launch(VISUAL) }; Ghost(tr("Fayllardan", "Из файлов"), Modifier.weight(1f), I.folder) { docs.launch(arrayOf("video/*", "image/*")) } }

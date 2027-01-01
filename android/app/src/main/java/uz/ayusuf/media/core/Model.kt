@@ -70,6 +70,8 @@ data class Clip(
     val locked: Boolean = false,
     /** Titroqni kamaytirish/fon kabi ishlovdan oldingi fayl: solishtirish va qaytarish uchun */
     val origPath: String = "", val origIn: Long = 0, val origOut: Long = 0,
+    /** Ko‘rinishi olingan shablon (ramka, donadorlik…) va tezlik egri chizig‘i */
+    val tpl: String = "", val ramp: String = "none",
 ) {
     val durUs: Long get() = max(MIN_CLIP_US / 2, ((outUs - inUs) / speed.toDouble()).roundToLong())
     val rotated: Boolean get() = rotate % 180 != 0
@@ -91,7 +93,7 @@ data class Clip(
         .put("fill", fill).put("rot", rotate).put("fh", flipH).put("fv", flipV).put("tr", transition).put("trUs", transUs)
         .put("cl", cropL).put("ct", cropT).put("cr", cropR).put("cb", cropB).put("z", zoom).put("px", panX).put("py", panY)
         .put("keys", Keys.toJson(keys)).put("afx", audioFx).put("dn", denoise).put("hdr", hdr).put("lock", locked)
-        .put("op", origPath).put("oi", origIn).put("oo", origOut)
+        .put("op", origPath).put("oi", origIn).put("oo", origOut).put("tpl", tpl).put("ramp", ramp)
 
     companion object {
         fun of(j: JSONObject): Clip {
@@ -103,12 +105,12 @@ data class Clip(
                 j.str("fx", "none"), j.str("motion", "none"), j.optBoolean("fill"), j.optInt("rot"), j.optBoolean("fh"),
                 j.optBoolean("fv"), j.str("tr", "none"), j.optLong("trUs", 600_000), j.f("cl", 0f), j.f("ct", 0f), j.f("cr", 1f),
                 j.f("cb", 1f), j.f("z", 1f), j.f("px", 0f), j.f("py", 0f), Keys.of(j.optJSONArray("keys")), j.str("afx", "none"),
-                j.optBoolean("dn"), j.optBoolean("hdr"), j.optBoolean("lock"), j.str("op"), j.optLong("oi"), j.optLong("oo"))
+                j.optBoolean("dn"), j.optBoolean("hdr"), j.optBoolean("lock"), j.str("op"), j.optLong("oi"), j.optLong("oo"), j.str("tpl"), j.str("ramp", "none"))
         }
     }
 }
 
-enum class LayerKind { TEXT, EMOJI, IMAGE, VIDEO, MEME }
+enum class LayerKind { TEXT, EMOJI, IMAGE, VIDEO, MEME, BEZAK }
 
 data class Layer(
     val id: String = newId(),
@@ -136,6 +138,8 @@ data class Layer(
     val pin: Boolean = false,
     /** Subtitr qatori */
     val sub: Boolean = false,
+    /** Shablon yozuvining uslubi ([Kesma.styles]), bir urish soniyasi, shablon qo‘ygan qatlam belgisi */
+    val kst: String = "", val beat: Float = .5f, val auto: Boolean = false,
 ) {
     val durUs get() = max(1L, endUs - startUs)
     val base: Key get() = Key(0, cx, cy, scale, rotation, opacity)
@@ -155,7 +159,7 @@ data class Layer(
         .put("ta", textAnim).put("kc", karaokeColor).put("srcUs", srcDurUs).put("inUs", inUs).put("sp", speed).put("vw", vw).put("vh", vh)
         .put("vol", volume).put("aud", hasAudio).put("cl", cropL).put("ct", cropT).put("cr", cropR).put("cb", cropB)
         .put("bw", border).put("bwc", borderColor).put("mask", mask).put("blend", blend).put("ck", chroma).put("ckc", chromaColor)
-        .put("cks", chromaSim).put("ckb", chromaBlend).put("keys", Keys.toJson(keys)).put("pin", pin).put("sub", sub)
+        .put("cks", chromaSim).put("ckb", chromaBlend).put("keys", Keys.toJson(keys)).put("pin", pin).put("sub", sub).put("kst", kst).put("beat", beat).put("auto", auto)
 
     companion object {
         fun of(j: JSONObject) = Layer(
@@ -168,7 +172,7 @@ data class Layer(
             j.optInt("vh"), j.f("vol", 1f), j.optBoolean("aud"), j.f("cl", 0f), j.f("ct", 0f), j.f("cr", 1f), j.f("cb", 1f),
             j.f("bw", 0f), j.optInt("bwc", -1), j.str("mask", "none"), j.str("blend", "normal"), j.optBoolean("ck"),
             j.optInt("ckc", 0xFF00FF00.toInt()), j.f("cks", .2f), j.f("ckb", .1f), Keys.of(j.optJSONArray("keys")),
-            j.optBoolean("pin"), j.optBoolean("sub"))
+            j.optBoolean("pin"), j.optBoolean("sub"), j.str("kst"), j.f("beat", .5f), j.optBoolean("auto"))
     }
 }
 
@@ -178,14 +182,14 @@ data class AudioTrack(
     val fadeInUs: Long = 0, val fadeOutUs: Long = 0,
     /** Foydalanuvchi ovozi: musiqa shu paytda pasayadi */
     val voice: Boolean = false,
-    val audioFx: String = "none", val denoise: Boolean = false, val beats: List<Long> = emptyList(),
+    val audioFx: String = "none", val denoise: Boolean = false, val beats: List<Long> = emptyList(), val auto: Boolean = false,
 ) {
     val durUs get() = max(1L, outUs - inUs)
     val endUs get() = startUs + durUs
 
     fun toJson(): JSONObject = JSONObject().put("id", id).put("path", path).put("name", name).put("srcUs", srcDurUs).put("sUs", startUs)
         .put("inUs", inUs).put("outUs", outUs).put("vol", volume).put("mute", muted).put("fi", fadeInUs).put("fo", fadeOutUs)
-        .put("voice", voice).put("afx", audioFx).put("dn", denoise).put("beats", JSONArray(beats))
+        .put("voice", voice).put("afx", audioFx).put("dn", denoise).put("beats", JSONArray(beats)).put("auto", auto)
 
     companion object {
         fun of(j: JSONObject): AudioTrack {
@@ -193,7 +197,7 @@ data class AudioTrack(
             val b = j.optJSONArray("beats")
             return AudioTrack(j.str("id", newId()), j.str("path"), j.str("name"), src, j.optLong("sUs"), j.optLong("inUs"),
                 j.optLong("outUs", src), j.f("vol", 1f), j.optBoolean("mute"), j.optLong("fi"), j.optLong("fo"), j.optBoolean("voice"),
-                j.str("afx", "none"), j.optBoolean("dn"), if (b == null) emptyList() else List(b.length()) { b.optLong(it) })
+                j.str("afx", "none"), j.optBoolean("dn"), if (b == null) emptyList() else List(b.length()) { b.optLong(it) }, j.optBoolean("auto"))
         }
     }
 }
@@ -238,6 +242,8 @@ data class Project(
 
     val videoUs: Long get() = segs.lastOrNull()?.endUs ?: 0
     val totalUs: Long get() = videoUs
+    /** Shablon ko‘rinishi bor: kadr OpenGL bilan chiziladi */
+    val gl: Boolean by lazy { clips.any { it.tpl.isNotEmpty() || it.ramp != "none" || Kesma.isK(it.filter) || Kesma.isK(it.effect) || Kesma.isK(it.motion) || Kesma.isK(it.transition) } || layers.any { it.kind == LayerKind.BEZAK || it.kst.isNotEmpty() } }
     fun endOf(l: Layer) = if (l.pin) totalUs else l.endUs
     fun startOf(l: Layer) = if (l.pin) 0 else l.startUs
 

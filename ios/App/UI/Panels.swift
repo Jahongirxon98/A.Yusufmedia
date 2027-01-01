@@ -129,6 +129,9 @@ struct PanelHost: View {
             row { Ghost(tr("O‘z mem videongiz (yashil fon avtomatik olinadi)", "Своё мем-видео (зелёный фон уберётся сам)"), icon: "video.badge.plus") { m.addMemeVideo() } }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) { ForEach(Meme.all) { q in MemeCell(q: q) { m.addMeme(q) } } }.padding(.horizontal, 12)
         }
+        case .template: box(tr("Shablonlar", "Шаблоны"), 300, cancel: false) { TemplatePanel(m: m) { m.open(.captions) } }
+        case .captions: box(tr("Yozuvlar", "Тексты"), 290) { CaptionsPanel(m: m) { m.addText() } }
+        case .bezak(let e): box(tr("Bezak", "Декор"), 300, cancel: false) { BezakPanel { m.addBezak($0, edit: e) } }
         case .record: box(tr("Ovoz yozish", "Запись голоса"), cancel: false) { RecordPanel(m: m, rec: m.rec) }
         }
     }
@@ -141,6 +144,7 @@ struct PanelHost: View {
         if let k = m.core.clip {
             Slide(tr("Tezlik", "Скорость"), k.speed, 0.25...4, Slide.x) { v in m.clip { $0.speed = (v * 20).rounded() / 20 } }
             Chips(items: [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4].map { ($0, Slide.x($0)) }, sel: k.speed) { v in m.clip { $0.speed = v } }
+            if !k.isPhoto { Label2(tr("Klip ichida", "Внутри клипа")); Chips(items: Kesma.ramp.map { ($0.id, $0.title.s) }, sel: k.ramp) { v in m.clip { $0.ramp = v } } }
             Label2(tr("Natijaviy uzunlik: ", "Длина: ") + fmtTime(k.durUs, tenths: true))
         }
     }
@@ -271,7 +275,7 @@ struct PanelHost: View {
     @ViewBuilder private var text: some View {
         if let l = m.core.layer {
             let meme = l.kind == .meme
-            TextField(tr("Matn kiriting", "Введите текст"), text: Binding(get: { txt }, set: { s in txt = s; m.layer { $0.text = meme ? Meme.split($0).id + "|" + s : s } }), axis: .vertical)
+            TextField(tr("Matn kiriting", "Введите текст"), text: Binding(get: { txt }, set: { s in txt = s; if Kesma.captionNo(l) != nil, !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { m.live { $0 = Kesma.caption($0, l.id, s) } } else { m.layer { $0.text = meme ? Meme.split($0).id + "|" + s : s } } }), axis: .vertical)
                 .lineLimit(1...4).focused($typing).font(.system(size: 17)).padding(12).background(C.card, in: RoundedRectangle(cornerRadius: 12)).padding(.horizontal, 16)
                 .onAppear { txt = meme ? Meme.split(l).caption : l.text; typing = true }
                 .onChange(of: l.id) { txt = meme ? Meme.split(l).caption : l.text }
@@ -290,7 +294,11 @@ struct PanelHost: View {
     }
     @ViewBuilder private var style: some View {
         if let l = m.core.layer {
-            ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(Style.all) { s in Button { m.layer { $0 = s.apply($0) } } label: { StyleThumb(s: s) }.buttonStyle(Press()) } }.padding(.horizontal, 16) }
+            if l.kind == .text {
+                KstRow(l: l) { s in m.layer { $0.kst = s; if !$0.textAnim.hasPrefix("k_") { $0.textAnim = "k_pop" }; $0.animIn = "none"; $0.animOut = "none" } }
+                if !l.kst.isEmpty { Label2(tr("Rang", "Цвет")); Swatches(l.color) { c in m.layer { $0.color = c } }; Label2(tr("Oddiy uslublar", "Обычные стили")) }
+            }
+            ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { ForEach(Style.all) { s in Button { m.layer { $0 = s.apply($0); $0.kst = ""; if $0.textAnim.hasPrefix("k_") { $0.textAnim = "none" } } } label: { StyleThumb(s: s) }.buttonStyle(Press()) } }.padding(.horizontal, 16) }
             Label2(tr("Shrift", "Шрифт"))
             Chips(items: Library.fontNames.enumerated().map { ($0.offset, $0.element.s) }, sel: l.font) { v in m.layer { $0.font = v } }
             Label2(tr("Rang", "Цвет"))
@@ -317,7 +325,7 @@ struct PanelHost: View {
             NamedGrid(l: Looks.layerOut, sel: l.animOut) { v in m.layer { $0.animOut = v } }
             if l.kind == .text {
                 Label2(tr("Matn effekti", "Эффект текста"))
-                NamedGrid(l: Looks.textAnims, sel: l.textAnim) { v in m.layer { $0.textAnim = v } }
+                NamedGrid(l: l.kst.isEmpty ? Looks.textAnims : Looks.textAnimsK, sel: l.textAnim) { v in m.layer { $0.textAnim = v } }
                 if l.textAnim == "karaoke" { Label2(tr("Karaoke rangi", "Цвет караоке")); Swatches(l.karaokeColor) { c in m.layer { $0.karaokeColor = c } } }
             }
         }

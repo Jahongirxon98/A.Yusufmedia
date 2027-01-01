@@ -38,10 +38,10 @@ struct Tray: View {
 
     init(mode: Mode, pid: String, start: [Clip]) { self.mode = mode; self.pid = pid; _clips = State(initialValue: start); _asked = State(initialValue: !start.isEmpty) }
 
-    private var title: String { if let r = mode.recipe { return r.title.s }; return mode.isAuto ? tr("Avtomontaj", "Автомонтаж") : tr("Yangi loyiha", "Новый проект") }
+    private var title: String { if mode.recipes.count > 1 { return tr("\(mode.recipes.count) ta shablon", "Шаблонов: \(mode.recipes.count)") }; if let r = mode.recipe { return r.title.s }; return mode.isAuto ? tr("Avtomontaj", "Автомонтаж") : tr("Yangi loyiha", "Новый проект") }
     private var hint: String {
         if clips.isEmpty { return tr("Foto va videolarni belgilang", "Отметьте фото и видео") }
-        if let r = mode.recipe { return tr("Tanlandi: \(clips.count). Tavsiya: \(r.assets) ta. Bosib turib tartiblang.", "Выбрано: \(clips.count). Рекомендуем: \(r.assets). Удерживайте, чтобы переставить.") }
+        if let r = mode.recipe, !mode.kesma { return tr("Tanlandi: \(clips.count). Tavsiya: \(r.assets) ta. Bosib turib tartiblang.", "Выбрано: \(clips.count). Рекомендуем: \(r.assets). Удерживайте, чтобы переставить.") }
         return tr("Tanlandi: \(clips.count). Bosib turib tartiblang.", "Выбрано: \(clips.count). Удерживайте, чтобы переставить.")
     }
 
@@ -81,7 +81,10 @@ struct Tray: View {
     private func gallery() { pick.photos(50) { take($0) } }
     private func take(_ l: [Picker.Pick]) {
         busy.run(tr("Fayllar o‘qilmoqda", "Читаем файлы")) { on in
-            let b = try await importMany(l, pid, on) { clips.append($0) }
+            let b = try await importMany(l, pid, on) { c in
+                clips.append(c)
+                if !c.isPhoto, mode.recipe != nil || mode.isAuto { let u = Media.url(pid, c.path), d = c.srcDurUs; Task.detached { _ = await Analyzer.shared.scores(u, d) } }
+            }
             await MainActor.run { bad = b }
         }
     }
@@ -90,7 +93,11 @@ struct Tray: View {
         busy.run(tr("Loyiha yig‘ilmoqda", "Собираем проект")) { on in
             do {
                 var p: Project
-                if let r = mode.recipe {
+                if mode.kesma {
+                    let md = await Library.shared.media(pid, list, on)
+                    guard let q = Library.shared.build(Kesma.Pick(mode.recipes.map(\.id)), media: md, name: title) else { throw AppError(tr("Shablon topilmadi", "Шаблон не найден")) }
+                    p = q
+                } else if let r = mode.recipe {
                     let tot = total ?? r.durUs
                     var st = [Us](repeating: 0, count: list.count)
                     for (i, c) in list.enumerated() where !c.isPhoto {

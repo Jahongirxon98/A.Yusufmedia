@@ -122,4 +122,29 @@ final class EngineTests: XCTestCase {
         let g = try await Exporter.run({ var q = p; q.clips = [q.clips[0]]; q.audios = []; return q }(), ExportOpts(short: 480, format: "gif")) { _ in }; XCTAssertTrue(FileManager.default.fileExists(atPath: g.path))
     }
     func testMissing() async throws { var p = project([try await video(2)]); p.clips[0].path = "yoq.mp4"; let b = try await Composer.build(p, short: 240, fps: 30); XCTAssertEqual(b.missing, ["yoq.mp4"]); XCTAssertNotNil(Exporter.problem(p, ExportOpts())) }
+
+    /// Shablon ko‘rinishi: Metal shaderlari ishlaydi, kadr ag‘darilmagan, eksport kadrlari aniq sonda.
+    func testShablonlar() async throws {
+        XCTAssertNotNil(KRender.shared)
+        // To‘rt rangli rasm: joylashuv tekshiruvi
+        let q = Art.canvas(400, 400) { c in for (i, k) in [UIColor.red, .green, .blue, .yellow].enumerated() { c.setFillColor(k.cgColor); c.fill(CGRect(x: i % 2 * 200, y: i / 2 * 200, width: 200, height: 200)) } }!
+        var c = Clip(path: "x", srcDurUs: photoMaxUs, isPhoto: true); c.width = 400; c.height = 400; c.fill = true; c.effect = "k_wave"; c.outUs = 5 * second
+        func one(_ c: Clip) -> CGImage { var p = Project(name: "", clips: [c]); p.ratio = .r1_1; let s = CGSize(width: 400, height: 400), i = Painter(p).render(at: second, size: s, frames: [c.id: CIImage(cgImage: q, options: [.colorSpace: NSNull()])]); return Painter.context.createCGImage(i, from: CGRect(origin: .zero, size: s), format: .RGBA8, colorSpace: Painter.rgb)! }
+        let a = one(c); save(a, "k_joy"); let tl = px(a, 0.25, 0.25), tr = px(a, 0.75, 0.25), bl = px(a, 0.25, 0.75)
+        XCTAssertTrue(tl[0] > 180 && tl[1] < 80 && tl[2] < 80, "\(tl)"); XCTAssertTrue(tr[1] > 180 && tr[0] < 80, "\(tr)"); XCTAssertTrue(bl[2] > 180 && bl[0] < 80, "\(bl)")
+        c.rotate = 90; let b = one(c); save(b, "k_burish"); let r = px(b, 0.75, 0.25); XCTAssertTrue(r[0] > 180 && r[1] < 80, "\(r)") // qizil burchak o‘ngga o‘tadi
+        // Namunalar: hamma shablon bitta rasm ustida
+        let ph = Media.image(Library.url("namuna/s1.jpg"), side: 480)!
+        for (n, l) in stride(from: 0, to: Kesma.templates.count, by: 41).enumerated().map({ ($0.offset, Array(Kesma.templates[$0.element..<min($0.element + 41, Kesma.templates.count)])) }) {
+            let g = UIGraphicsImageRenderer(size: CGSize(width: 14 * 100, height: 3 * 160)).image { _ in for (i, t) in l.enumerated() { let z = Shots.render(ph, t, true); XCTAssertNotNil(z, t.id); if let z { UIImage(cgImage: z).draw(in: CGRect(x: i % 14 * 100, y: i / 14 * 160, width: 98, height: 158)) } } }
+            save(g.cgImage, "k_namunalar\(n)")
+        }
+        // Yozuv va bezak eksport qilinadi
+        let src = [try await video(8), Sample.clips(1)[0]], md = await Library.shared.media(pid, src) { _, _ in }
+        for ids in [["k_zarba"], ["k_tezlik", "k_xotira"]] {
+            var p = Library.shared.build(Kesma.Pick(ids), media: md, name: "k")!; p.id = pid
+            let u = try await Exporter.run(p, ExportOpts(short: 540)) { _ in }, i = try await info(u); XCTAssertEqual(i.n, p.frames(30)); XCTAssertEqual(i.w, 540); XCTAssertEqual(i.h, 960); XCTAssertEqual(i.audio, Double(p.totalUs) / 1e6, accuracy: 0.1)
+            for k in 0..<4 { save(try await Composer.still(p, at: p.totalUs * Us(k) / 4 + 500_000, short: 540), "k_\(ids.joined())_\(k)") }
+        }
+    }
 }

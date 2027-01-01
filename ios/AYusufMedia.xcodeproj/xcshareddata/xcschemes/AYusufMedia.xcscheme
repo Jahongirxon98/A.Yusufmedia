@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "768DFE6CCD6FA61C3BB83338"
+               BlueprintIdentifier = "580AB4A88C351685678E2FCF"
                BuildableName = "AYusufMedia.app"
                BlueprintName = "AYusufMedia"
                ReferencedContainer = "container:AYusufMedia.xcodeproj">
@@ -28,7 +28,7 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "7237C5F800892D263B69AADA"
+               BlueprintIdentifier = "C6C702F97419AA578E952053"
                BuildableName = "AYusufMediaTests.xctest"
                BlueprintName = "AYusufMediaTests"
                ReferencedContainer = "container:AYusufMedia.xcodeproj">
@@ -46,7 +46,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "7237C5F800892D263B69AADA"
+               BlueprintIdentifier = "C6C702F97419AA578E952053"
                BuildableName = "AYusufMediaTests.xctest"
                BlueprintName = "AYusufMediaTests"
                ReferencedContainer = "container:AYusufMedia.xcodeproj">
@@ -56,7 +56,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "4CA6F67DDB88220F44F29B56"
+               BlueprintIdentifier = "99DC22D40419A6F831D1F4F3"
                BuildableName = "AYusufMediaUITests.xctest"
                BlueprintName = "AYusufMediaUITests"
                ReferencedContainer = "container:AYusufMedia.xcodeproj">

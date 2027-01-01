@@ -18,8 +18,8 @@ android {
         applicationId = "uz.ayusuf.media"
         minSdk = 29
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 6
+        versionName = "1.0.5"
         ndk { abiFilters += (abi?.split(",") ?: listOf("arm64-v8a", "armeabi-v7a")) }
     }
     signingConfigs {
@@ -46,6 +46,7 @@ android {
     // Siqilgan (R8) yig‘ilmani qurilmada tekshirish uchun: -PselfTest
     if (project.hasProperty("selfTest")) sourceSets["release"].apply { java.srcDirs("src/debug/java"); manifest.srcFile("src/debug/AndroidManifest.xml") }
     testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "1700m"; it.systemProperty("robolectric.graphicsMode", "NATIVE"); System.getenv("ROBO_DIR")?.let { d -> it.systemProperty("robolectric.offline", "true"); it.systemProperty("robolectric.dependency.dir", d) } } } }
+    androidResources { ignoreAssetsPatterns += listOf("!namuna.mp4") }
     lint { checkReleaseBuilds = false }
 }
 

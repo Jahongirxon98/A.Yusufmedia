@@ -151,8 +151,8 @@ private fun DrawScope.thumb(b: android.graphics.Bitmap, x: Float, w: Float, h: F
 @Composable
 private fun LayerBar(es: EditorState, pv: Preview, l: Layer, px: Float, x: (Long) -> Float) {
     val p = es.project; val a = p.startOf(l); val b = p.endOf(l); val on = es.sel == Sel.LAYER && es.selId == l.id
-    val col = when (l.kind) { LayerKind.TEXT -> C.laneText; LayerKind.MEME, LayerKind.EMOJI -> C.laneMeme; else -> C.laneMedia }
-    val name = when (l.kind) { LayerKind.VIDEO -> "▶ " + l.text; LayerKind.IMAGE -> "▣ " + l.text; LayerKind.MEME -> Memes.find(Memes.idOf(l)).name.s; else -> l.text.replace('\n', ' ') }
+    val col = when (l.kind) { LayerKind.TEXT -> C.laneText; LayerKind.MEME, LayerKind.EMOJI, LayerKind.BEZAK -> C.laneMeme; else -> C.laneMedia }
+    val name = when (l.kind) { LayerKind.VIDEO -> "▶ " + l.text; LayerKind.IMAGE -> "▣ " + l.text; LayerKind.MEME -> Memes.find(Memes.idOf(l)).name.s; LayerKind.BEZAK -> "✦ " + (Kesma.ov.firstOrNull { it.id == l.text }?.title?.s ?: l.text); else -> l.text.replace('\n', ' ') }
     Bar(es, pv, l.id, Sel.LAYER, on, col, name, a, b, px, x, l.keys.map { it.t }, null, if (l.pin) null else { d -> es.shiftLayer(l.id, d) })
     if (on && !l.pin) Handles(es, LANE, { x(l.startUs) }, { x(l.endUs) }, px, pv, listOf(pv.t, 0, p.videoUs) + p.segs.map { it.startUs }, { s -> es.layer?.let { if (s) it.startUs else it.endUs } ?: 0 }) { s, d -> es.trimLayer(l.id, s, d) }
 }

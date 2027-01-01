@@ -185,7 +185,9 @@ enum Art {
 
     /// Qatlamning kadrdagi o‘lchami (piksel), burilishsiz.
     static func size(_ l: Layer, base: Double, canvasW: Double, s: Double) -> CGSize {
+        if !l.kst.isEmpty { let b = Bezak.size(l, W: canvasW, H: canvasW > base ? base : canvasW * 16 / 9, s: s); return CGSize(width: b.w + base * 0.04, height: b.h + base * 0.02) }
         switch l.kind {
+        case .bezak: return CGSize(width: canvasW, height: base)
         case .text, .emoji: return block(l, base: base, canvasW: canvasW, s: s).size
         case .image, .video: let w = max(4, base * 0.5 * s); return CGSize(width: w, height: max(4, w * l.ratioHW))
         case .meme: let w = max(8, base * 0.5 * s); return CGSize(width: w, height: w * Meme.find(Meme.split(l).id).hw)

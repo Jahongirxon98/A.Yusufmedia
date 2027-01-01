@@ -24,11 +24,12 @@ struct AppError: LocalizedError {
 
 struct Track: Identifiable {
     let id: String, title: Tx, mood: String, bpm: Double, durUs: Us, file: String, rights: String
+    var offUs: Us = 0
     /// Tempo ma’lum, shuning uchun urishlar aniq hisoblanadi.
     var beats: [Us] {
         let step = 60_000_000.0 / bpm
         var r: [Us] = [], i = 0.0
-        while i * step < Double(durUs) { r.append(Us((i * step).rounded())); i += 1 }
+        while i * step < Double(durUs) { r.append(offUs + Us((i * step).rounded())); i += 1 }
         return r
     }
 }
@@ -56,8 +57,6 @@ final class Library {
         }
         base = catalog("AYusuf_48_shablon.json")
         extra = catalog("AYusuf_qoshimcha.json")
-        templates = extra.templates + base.templates
-        categories = extra.categories + base.categories
 
         func rows(_ n: String, _ key: String) -> [[String: Any]] {
             guard let d = try? Data(contentsOf: Library.url(n)), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return [] }
@@ -71,9 +70,18 @@ final class Library {
         func m4a(_ j: [String: Any]) -> String { "ios_" + ((j["file"] as? String ?? "") as NSString).deletingPathExtension + ".m4a" }
         func num(_ v: Any?) -> Double { (v as? NSNumber)?.doubleValue ?? 0 }
 
-        tracks = rows("music/katalog.json", "tracks").map { j in
+        let mine = rows("music/katalog.json", "tracks").map { j in
             Track(id: j["id"] as? String ?? "", title: tx(j), mood: j["mood"] as? String ?? "", bpm: num(j["bpm"]), durUs: Us(num(j["durationUs"])), file: m4a(j), rights: j["rights"] as? String ?? "")
         }
+        // Kesma uslubidagi shablonlar va ularning musiqasi
+        if let d = try? Data(contentsOf: Library.url("kesma/kesma.json")) { try? Kesma.load(d, recipes: extra.templates + base.templates, beats: Dictionary(mine.map { ($0.id, 60 / $0.bpm) }, uniquingKeysWith: { a, _ in a })) }
+        tracks = mine + Kesma.music.map { m in
+            var t = Track(id: m.id, title: Tx(m.title, m.title), mood: m.mood, bpm: 60 / m.beat, durUs: Us(m.dur * 1e6), file: "ios_music/\(m.id).m4a", rights: "CC0: \(m.by), \(m.src)")
+            t.offUs = Us(m.off * 1e6)
+            return t
+        }
+        templates = Kesma.recipes + extra.templates + base.templates
+        categories = Array(Kesma.categories.prefix(1)) + extra.categories + Array(Kesma.categories.dropFirst()) + base.categories
         sfx = rows("sfx/katalog.json", "sfx").map { j in
             Sfx(id: j["id"] as? String ?? "", title: tx(j), durUs: Us(num(j["durationUs"])), file: m4a(j))
         }
@@ -84,6 +92,37 @@ final class Library {
             let d = CTFontManagerCreateFontDescriptorsFromURL(u as CFURL) as? [CTFontDescriptor]
             fonts.append(d?.first.map { $0 as UIFontDescriptor })
         }
+    }
+
+    /// Fayllarni tahlil qiladi: shablon eng yaxshi joylarni shundan tanlaydi.
+    func media(_ pid: String, _ l: [Clip], _ on: @escaping (Double, String) -> Void) async -> [Kesma.Media] {
+        for c in l where !c.isPhoto { let u = Media.url(pid, c.path), d = c.srcDurUs; Task.detached { _ = await Analyzer.shared.scores(u, d) } }
+        var r: [Kesma.Media] = []
+        for (i, c) in l.enumerated() {
+            on(Double(i) / Double(l.count), tr("Eng yaxshi joylar tanlanmoqda \(i + 1)/\(l.count)", "Выбираем лучшие места \(i + 1)/\(l.count)"))
+            r.append(Kesma.Media(c, c.isPhoto ? [] : await Analyzer.shared.scores(Media.url(pid, c.path), c.srcDurUs)))
+        }
+        return r
+    }
+    /// Bir yoki bir nechta shablondan rolik: musiqa va mem tovushlari bilan.
+    func build(_ k: Kesma.Pick, media: [Kesma.Media], name: String, ratio: Ratio = .r9_16, keep: Project? = nil) -> Project? {
+        let own = keep?.audios.first { !$0.auto && !$0.voice && $0.beats.count > 4 }
+        var beat: Double?
+        if let b = own?.beats, b.count > 4 { var v = Double(b[b.count - 1] - b[0]) / Double(b.count - 1) / 1e6; while v < 0.3 { v *= 2 }; while v > 0.9 { v /= 2 }; beat = v }
+        guard var p = Kesma.build(media, k, name: name, ratio: ratio, russian: Lang.shared.ru, keep: keep, ownBeat: beat) else { return nil }
+        let end = p.totalUs
+        var au: [AudioTrack] = []
+        if own == nil, let t = Kesma.find(k.ids[0]).flatMap({ track($0.music) }) {
+            var a = audio(t)
+            a.inUs = t.offUs
+            a.outUs = min(a.srcDurUs, t.offUs + end)
+            a.fadeOutUs = min(900_000, end / 5)
+            a.auto = true
+            au.append(a)
+        }
+        for l in p.layers where l.auto && l.kind == .meme { if var s = audio(sfx: Meme.find(Meme.split(l).id).sfx, at: l.startUs) { s.auto = true; au.append(s) } }
+        p.audios = au + p.audios
+        return p
     }
 
     func template(_ id: String) -> Recipe? { templates.first { $0.id == id } }

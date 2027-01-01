@@ -84,6 +84,8 @@ public struct Clip: Equatable, Identifiable, Sendable {
     public var keys: [Key] = []
     public var audioFx = "none", denoise = false, hdr = false, locked = false
     public var origPath = "", origIn: Us = 0, origOut: Us = 0
+    /// Ko‘rinishi olingan shablon va tezlik egri chizig‘i
+    public var tpl = "", ramp = "none"
 
     public init(path: String, srcDurUs: Us, isPhoto: Bool = false, name: String = "") { self.path = path; self.srcDurUs = srcDurUs; self.outUs = srcDurUs; self.isPhoto = isPhoto; self.name = name; if isPhoto { hasAudio = false } }
 
@@ -100,7 +102,7 @@ public struct Clip: Equatable, Identifiable, Sendable {
         ["id": id, "sourceId": (path as NSString).lastPathComponent, "path": path, "name": name, "photo": isPhoto, "srcUs": srcDurUs, "aud": hasAudio, "w": width, "h": height,
          "inUs": inUs, "outUs": outUs, "speed": speed, "vol": volume, "mute": muted, "filter": filter, "fa": filterAmount, "adj": adjust.json, "fx": effect, "motion": motion,
          "fill": fill, "rot": rotate, "fh": flipH, "fv": flipV, "tr": transition, "trUs": transUs, "cl": cropL, "ct": cropT, "cr": cropR, "cb": cropB, "z": zoom, "px": panX, "py": panY,
-         "keys": Keys.json(keys), "afx": audioFx, "dn": denoise, "hdr": hdr, "lock": locked, "op": origPath, "oi": origIn, "oo": origOut]
+         "keys": Keys.json(keys), "afx": audioFx, "dn": denoise, "hdr": hdr, "lock": locked, "op": origPath, "oi": origIn, "oo": origOut, "tpl": tpl, "ramp": ramp]
     }
     public static func of(_ j: JSONDict) -> Clip {
         let src = j.us("srcUs", second); var c = Clip(path: j.str("path"), srcDurUs: src, isPhoto: j.bool("photo"), name: j.str("name"))
@@ -109,11 +111,11 @@ public struct Clip: Equatable, Identifiable, Sendable {
         c.effect = j.str("fx", "none"); c.motion = j.str("motion", "none"); c.fill = j.bool("fill"); c.rotate = j.int("rot"); c.flipH = j.bool("fh"); c.flipV = j.bool("fv")
         c.transition = j.str("tr", "none"); c.transUs = j.us("trUs", 600_000); c.cropL = j.dbl("cl"); c.cropT = j.dbl("ct"); c.cropR = j.dbl("cr", 1); c.cropB = j.dbl("cb", 1)
         c.zoom = j.dbl("z", 1); c.panX = j.dbl("px"); c.panY = j.dbl("py"); c.keys = Keys.of(j["keys"]); c.audioFx = j.str("afx", "none"); c.denoise = j.bool("dn"); c.hdr = j.bool("hdr"); c.locked = j.bool("lock")
-        c.origPath = j.str("op"); c.origIn = j.us("oi"); c.origOut = j.us("oo"); return c
+        c.origPath = j.str("op"); c.origIn = j.us("oi"); c.origOut = j.us("oo"); c.tpl = j.str("tpl"); c.ramp = j.str("ramp", "none"); return c
     }
 }
 
-public enum LayerKind: String, Sendable { case text = "TEXT", emoji = "EMOJI", image = "IMAGE", video = "VIDEO", meme = "MEME" }
+public enum LayerKind: String, Sendable { case text = "TEXT", emoji = "EMOJI", image = "IMAGE", video = "VIDEO", meme = "MEME", bezak = "BEZAK" }
 
 public struct Layer: Equatable, Identifiable, Sendable {
     public var id = newId()
@@ -131,6 +133,8 @@ public struct Layer: Equatable, Identifiable, Sendable {
     public var chroma = false, chromaColor = Int32(bitPattern: 0xFF00_FF00), chromaSim = 0.2, chromaBlend = 0.1
     public var keys: [Key] = []
     public var pin = false, sub = false
+    /// Shablon yozuvining uslubi, bir urish soniyasi, shablon qo‘ygan qatlam belgisi
+    public var kst = "", beat = 0.5, auto = false
 
     public init(_ kind: LayerKind, text: String = "", path: String = "", start: Us = 0, end: Us = 3 * second) { self.kind = kind; self.text = text; self.path = path; startUs = start; endUs = end }
     public var durUs: Us { max(1, endUs - startUs) }
@@ -142,7 +146,7 @@ public struct Layer: Equatable, Identifiable, Sendable {
         ["id": id, "k": kind.rawValue, "t": text, "path": path, "sUs": startUs, "eUs": endUs, "cx": cx, "cy": cy, "sc": scale, "r": rotation, "op": opacity, "col": color, "font": font, "b": bold, "i": italic, "caps": caps,
          "bg": bgOn, "bgc": bgColor, "ol": outline, "olc": outlineColor, "sh": shadow, "al": align, "ai": animIn, "ao": animOut, "ta": textAnim, "kc": karaokeColor, "srcUs": srcDurUs, "inUs": inUs, "sp": speed, "vw": vw, "vh": vh,
          "vol": volume, "aud": hasAudio, "cl": cropL, "ct": cropT, "cr": cropR, "cb": cropB, "bw": border, "bwc": borderColor, "mask": mask, "blend": blend, "ck": chroma, "ckc": chromaColor, "cks": chromaSim, "ckb": chromaBlend,
-         "keys": Keys.json(keys), "pin": pin, "sub": sub]
+         "keys": Keys.json(keys), "pin": pin, "sub": sub, "kst": kst, "beat": beat, "auto": auto]
     }
     public static func of(_ j: JSONDict) -> Layer {
         func c(_ k: String, _ d: Int32) -> Int32 { (j[k] as? NSNumber).map { Int32(truncatingIfNeeded: $0.int64Value) } ?? d }
@@ -150,7 +154,7 @@ public struct Layer: Equatable, Identifiable, Sendable {
         l.id = j.str("id", newId()); l.cx = j.dbl("cx", 0.5); l.cy = j.dbl("cy", 0.5); l.scale = j.dbl("sc", 1); l.rotation = j.dbl("r"); l.opacity = j.dbl("op", 1); l.color = c("col", -1); l.font = j.int("font"); l.bold = j.bool("b", true); l.italic = j.bool("i"); l.caps = j.bool("caps")
         l.bgOn = j.bool("bg"); l.bgColor = c("bgc", d.bgColor); l.outline = j.bool("ol", true); l.outlineColor = c("olc", d.outlineColor); l.shadow = j.bool("sh"); l.align = j.int("al", 1); l.animIn = j.str("ai", "none"); l.animOut = j.str("ao", "none"); l.textAnim = j.str("ta", "none"); l.karaokeColor = c("kc", d.karaokeColor)
         l.srcDurUs = j.us("srcUs"); l.inUs = j.us("inUs"); l.speed = max(0.05, j.dbl("sp", 1)); l.vw = j.int("vw"); l.vh = j.int("vh"); l.volume = j.dbl("vol", 1); l.hasAudio = j.bool("aud"); l.cropL = j.dbl("cl"); l.cropT = j.dbl("ct"); l.cropR = j.dbl("cr", 1); l.cropB = j.dbl("cb", 1)
-        l.border = j.dbl("bw"); l.borderColor = c("bwc", -1); l.mask = j.str("mask", "none"); l.blend = j.str("blend", "normal"); l.chroma = j.bool("ck"); l.chromaColor = c("ckc", d.chromaColor); l.chromaSim = j.dbl("cks", 0.2); l.chromaBlend = j.dbl("ckb", 0.1); l.keys = Keys.of(j["keys"]); l.pin = j.bool("pin"); l.sub = j.bool("sub"); return l
+        l.border = j.dbl("bw"); l.borderColor = c("bwc", -1); l.mask = j.str("mask", "none"); l.blend = j.str("blend", "normal"); l.chroma = j.bool("ck"); l.chromaColor = c("ckc", d.chromaColor); l.chromaSim = j.dbl("cks", 0.2); l.chromaBlend = j.dbl("ckb", 0.1); l.keys = Keys.of(j["keys"]); l.pin = j.bool("pin"); l.sub = j.bool("sub"); l.kst = j.str("kst"); l.beat = j.dbl("beat", 0.5); l.auto = j.bool("auto"); return l
     }
 }
 
@@ -159,14 +163,14 @@ public struct AudioTrack: Equatable, Identifiable, Sendable {
     public var path: String, name: String
     public var srcDurUs: Us, startUs: Us = 0, inUs: Us = 0, outUs: Us
     public var volume = 1.0, muted = false, fadeInUs: Us = 0, fadeOutUs: Us = 0, voice = false, audioFx = "none", denoise = false
-    public var beats: [Us] = []
+    public var beats: [Us] = [], auto = false
     public init(path: String, name: String, srcDurUs: Us) { self.path = path; self.name = name; self.srcDurUs = srcDurUs; outUs = srcDurUs }
     public var durUs: Us { max(1, outUs - inUs) }
     public var endUs: Us { startUs + durUs }
-    public var json: JSONDict { ["id": id, "path": path, "name": name, "srcUs": srcDurUs, "sUs": startUs, "inUs": inUs, "outUs": outUs, "vol": volume, "mute": muted, "fi": fadeInUs, "fo": fadeOutUs, "voice": voice, "afx": audioFx, "dn": denoise, "beats": beats] }
+    public var json: JSONDict { ["id": id, "path": path, "name": name, "srcUs": srcDurUs, "sUs": startUs, "inUs": inUs, "outUs": outUs, "vol": volume, "mute": muted, "fi": fadeInUs, "fo": fadeOutUs, "voice": voice, "afx": audioFx, "dn": denoise, "beats": beats, "auto": auto] }
     public static func of(_ j: JSONDict) -> AudioTrack {
         var a = AudioTrack(path: j.str("path"), name: j.str("name"), srcDurUs: j.us("srcUs", second)); a.id = j.str("id", newId()); a.startUs = j.us("sUs"); a.inUs = j.us("inUs"); a.outUs = j.us("outUs", a.srcDurUs); a.volume = j.dbl("vol", 1); a.muted = j.bool("mute")
-        a.fadeInUs = j.us("fi"); a.fadeOutUs = j.us("fo"); a.voice = j.bool("voice"); a.audioFx = j.str("afx", "none"); a.denoise = j.bool("dn"); a.beats = (j["beats"] as? [NSNumber])?.map(\.int64Value) ?? []; return a
+        a.fadeInUs = j.us("fi"); a.fadeOutUs = j.us("fo"); a.voice = j.bool("voice"); a.audioFx = j.str("afx", "none"); a.denoise = j.bool("dn"); a.beats = (j["beats"] as? [NSNumber])?.map(\.int64Value) ?? []; a.auto = j.bool("auto"); return a
     }
 }
 
@@ -205,6 +209,8 @@ public struct Project: Equatable, Identifiable, Sendable {
         return r
     }
     public var totalUs: Us { segs.last?.endUs ?? 0 }
+    /// Shablon ko‘rinishi bor: kadr shader bilan chiziladi
+    public var gl: Bool { clips.contains { !$0.tpl.isEmpty || $0.ramp != "none" || $0.filter.hasPrefix("k_") || $0.effect.hasPrefix("k_") || $0.motion.hasPrefix("k_") || $0.transition.hasPrefix("k_") } || layers.contains { $0.kind == .bezak || !$0.kst.isEmpty } }
     public func start(_ l: Layer) -> Us { l.pin ? 0 : l.startUs }
     public func end(_ l: Layer) -> Us { l.pin ? totalUs : l.endUs }
     public var aspect: Double { ratio != .original ? Double(ratio.size.w) / Double(ratio.size.h) : min(2.6, max(0.4, clips.first?.aspect ?? 9 / 16)) }

@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 enum Panel: Hashable {
     case speed, volume, fit, filter, adjust, effect, motion, transition(String), bg, ratio, photo, voiceFx, curve, slow, stable, face, person, silence
-    case text, style, anim, place, frame, blend, chroma, audio, audioFx, layerSpeed, cover, beat, subs, subAuto, quick, collage, sticker(Bool), meme, record
+    case text, style, anim, place, frame, blend, chroma, audio, audioFx, layerSpeed, cover, beat, subs, subAuto, quick, collage, sticker(Bool), meme, record, template, captions, bezak(Bool)
 }
 enum EditorSheet: Int, Identifiable { case music, sfx; var id: Int { rawValue } }
 
@@ -136,6 +136,25 @@ final class EditorModel: ObservableObject {
         }
     }
 
+    /// Rolikni shablon bo‘yicha qayta yig‘adi; qo‘lda qo‘shilgan yozuv va ovozlar qoladi.
+    func applyTemplate(_ k: Kesma.Pick) {
+        mutate { $0.done() }
+        let cur = p
+        player.pause()
+        busy.run(tr("Shablon qo‘yilmoqda", "Применяем шаблон")) { [self] on in
+            let md = await Library.shared.media(cur.id, Kesma.sources(cur), on)
+            guard let q = Library.shared.build(k, media: md, name: cur.name, ratio: cur.ratio, keep: cur) else { return }
+            await MainActor.run { select(.none); mutate { $0.edit { $0 = q } }; player.seek(0); player.play() }
+        }
+    }
+    func live(_ f: (inout Project) -> Void) { mutate { $0.edit(live: true, f) } }
+    func addBezak(_ id: String, edit: Bool) {
+        let x = t
+        mutate { c in
+            if edit { c.editLayer { $0.text = id } } else { let (a, b) = c.span(at: x); var l = Layer(.bezak, text: id, start: a, end: max(b, min(c.project.totalUs, a + 5 * second))); l.beat = 0.5; c.add(layer: l) }
+        }
+        panel = nil
+    }
     func addText(sub: Bool = false) {
         needClip {
             let (a, b) = core.span(at: t)

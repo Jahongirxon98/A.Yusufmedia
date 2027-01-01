@@ -18,7 +18,7 @@ object Looks {
     private val MONO = floatArrayOf(.3f, .59f, .11f, .3f, .59f, .11f, .3f, .59f, .11f)
     private fun m(vararg f: Float) = f
 
-    val filters = listOf(
+    private val ownFilters = listOf(
         FilterPreset("none", "Asl", "Оригинал", swatch = 0xFF6B6F7A),
         FilterPreset("warm", "Iliq", "Тёплый", m(1.1f, 0f, 0f, 0f, 1.02f, 0f, 0f, 0f, .85f), s = 1.1f, swatch = 0xFFF5A60B),
         FilterPreset("cool", "Sovuq", "Холодный", m(.9f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1.12f), swatch = 0xFF38BDF8),
@@ -38,18 +38,18 @@ object Looks {
         FilterPreset("sunset", "Shafaq", "Закат", m(1.12f, .05f, 0f, 0f, .95f, 0f, .05f, 0f, .95f), c = 1.05f, s = 1.2f, swatch = 0xFFFB7185),
     )
 
-    val effects = listOf(
+    private val ownEffects = listOf(
         Named("none", "Yo‘q", "Нет"), Named("blur", "Xira", "Размытие"), Named("bars", "Kino polosa", "Кинополосы"),
         Named("grain", "Donador", "Зерно"), Named("vhs", "VHS", "VHS"), Named("negate", "Negativ", "Негатив"),
         Named("shake", "Silkinish", "Тряска"), Named("glow", "Porlash", "Свечение"), Named("mirror", "Oyna", "Зеркало"),
         Named("strobe", "Miltillash", "Мерцание"),
     )
-    val motions = listOf(
+    private val ownMotions = listOf(
         Named("none", "Yo‘q", "Нет"), Named("zoom_in", "Yaqinlashish", "Приближение"), Named("zoom_out", "Uzoqlashish", "Отдаление"),
         Named("pan", "Yonga siljish", "Панорама"), Named("pulse", "Puls", "Пульс"), Named("punch", "Zarb", "Удар"),
     )
     /** Birinchi 8 tasi — topshiriqdagi asosiy o‘tishlar, qolgani eski ilovadan. */
-    val transitions = listOf(
+    private val ownTransitions = listOf(
         Named("none", "Oddiy kesim", "Склейка"), Named("fade", "Mayin", "Плавный"), Named("fadewhite", "Chaqnash", "Вспышка"),
         Named("fadeblack", "Qorong‘idan", "Из чёрного"), Named("vertopen", "Parda", "Занавес"), Named("circleopen", "Doira", "Круг"),
         Named("wipeup", "Pastdan", "Снизу"), Named("blinds", "Jalyuzi", "Жалюзи"),
@@ -60,6 +60,12 @@ object Looks {
         Named("pixelize", "Piksel", "Пиксели"), Named("hblur", "Xira o‘tish", "Размытие"), Named("diagtl", "Diagonal", "Диагональ"),
         Named("squeezev", "Siqilish", "Сжатие"), Named("rectcrop", "To‘rtburchak", "Прямоугольник"),
     )
+    private fun List<Kesma.Opt>.named() = map { Named(it.id, it.title.uz, it.title.ru) }
+    val filters by lazy { ownFilters + Kesma.filterNames.map { FilterPreset(it.id, it.title.uz, it.title.ru, swatch = 0xFF6B6F7A) } }
+    val effects by lazy { ownEffects + Kesma.cfx.named() }
+    val motions by lazy { ownMotions + Kesma.kb.named() }
+    val transitions by lazy { ownTransitions + Kesma.tr.named() }
+    val textAnimsK by lazy { Kesma.anim.named() }
     fun xfade(id: String) = if (id == "blinds") "hlslice" else id
     fun transitionName(id: String) = (transitions.firstOrNull { it.id == id } ?: transitions[0]).name
 
@@ -95,6 +101,7 @@ object Looks {
 
     /** Oldindan ko‘rish uchun rang matritsasi, [ffColor] bilan bir xil hisob. */
     fun colorMatrix(c: Clip): ColorMatrix? {
+        Kesma.filters[c.filter]?.let { return tone(it, c.filterAmount) }
         val k = combine(c)
         val neg = c.effect == "negate"; val vhs = c.effect == "vhs"; val glow = c.effect == "glow"
         if (k.plain && k.b == 0f && k.c == 1f && k.s == 1f && !neg && !vhs && !glow) return null
@@ -105,6 +112,17 @@ object Looks {
         val o = ((k.b + if (glow) .06f else 0f) + (1 - k.c) * .5f) * 255f
         r.postConcat(ColorMatrix(floatArrayOf(k.c, 0f, 0f, 0f, o, 0f, k.c, 0f, 0f, o, 0f, 0f, k.c, 0f, o, 0f, 0f, 0f, 1f, 0f)))
         if (neg) r.postConcat(ColorMatrix(floatArrayOf(-1f, 0f, 0f, 0f, 255f, 0f, -1f, 0f, 0f, 255f, 0f, 0f, -1f, 0f, 255f, 0f, 0f, 0f, 1f, 0f)))
+        return r
+    }
+
+    /** Shablon rangining ro‘yxatdagi kichik rasm uchun taxminiy matritsasi; aniq ko‘rinish shaderda. */
+    private fun tone(f: Kesma.Filter, a: Float): ColorMatrix {
+        fun g(n: String, d: Float) = d + ((f.v[n] ?: d) - d) * a
+        val e = g("expo", 1f); val c = g("contr", 1f); val t = g("temp", 0f) * .12f; val i = g("tint", 0f) * .072f; val fd = g("fade", 0f); val am = g("toneAmt", 0f) * .7f
+        val r = ColorMatrix(floatArrayOf(e, 0f, 0f, 0f, 0f, 0f, e, 0f, 0f, 0f, 0f, 0f, e, 0f, 0f, 0f, 0f, 0f, 1f, 0f)); val o = (1 - c) * 127f
+        r.postConcat(ColorMatrix(floatArrayOf(c, 0f, 0f, 0f, o + t * 255, 0f, c, 0f, 0f, o + i * 255, 0f, 0f, c, 0f, o - t * 255, 0f, 0f, 0f, 1f, 0f))); r.postConcat(ColorMatrix().apply { setSaturation(g("sat", 1f)) })
+        if (am > 0) { fun row(k: Int): FloatArray { val d = (f.toneH[k] - f.toneS[k]) * am; return FloatArray(3) { j -> (if (j == k) 1 - am * .6f else 0f) + d * floatArrayOf(.3f, .59f, .11f)[j] } + floatArrayOf(0f, f.toneS[k] * am * 255) }; r.postConcat(ColorMatrix(row(0) + row(1) + row(2) + floatArrayOf(0f, 0f, 0f, 1f, 0f))) }
+        if (fd > 0) { val m = 1 - fd * .22f; r.postConcat(ColorMatrix(floatArrayOf(m, 0f, 0f, 0f, fd * 33, 0f, m, 0f, 0f, fd * 33, 0f, 0f, m, 0f, fd * 33, 0f, 0f, 0f, 1f, 0f))) }
         return r
     }
 

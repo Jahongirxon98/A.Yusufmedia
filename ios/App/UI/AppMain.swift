@@ -16,8 +16,11 @@ struct AYusufMediaApp: App {
     var body: some Scene { WindowGroup { Root().preferredColorScheme(.dark).tint(Color(argb: 0xFF7C808A)) } }
 }
 
-enum Mode { case auto, manual, template(Recipe)
-    var recipe: Recipe? { if case .template(let r) = self { return r }; return nil }
+enum Mode { case auto, manual, template([Recipe])
+    var recipes: [Recipe] { if case .template(let r) = self { return r }; return [] }
+    var recipe: Recipe? { recipes.first }
+    /// Yangi uslubdagi yoki bir nechta shablon birga
+    var kesma: Bool { recipes.count > 1 || recipe?.kesma == true }
     var isAuto: Bool { if case .auto = self { return true }; return false } }
 
 enum Screen { case home, tray(Mode, String, [Clip]), auto(String, [Clip]), editor(Project), export(Project, fromAuto: [Clip]?) }

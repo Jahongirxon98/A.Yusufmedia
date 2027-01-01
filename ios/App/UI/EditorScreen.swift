@@ -97,8 +97,8 @@ struct EditorScreen: View {
         if let l = m.core.layer { return layerTools(p, l) }
         if let a = m.core.audio { return audioTools(a) }
         return [
-            Tool("plus.rectangle.on.rectangle", tr("Media", "Медиа")) { m.addMedia() }, Tool("textformat", tr("Matn", "Текст")) { m.addText() }, Tool("music.note", tr("Musiqa", "Музыка")) { m.player.pause(); m.sheet = .music }, Tool("mic", tr("Ovoz yozish", "Запись")) { m.record() },
-            Tool("pip", "PiP") { m.needClip { m.addLayer { $0.cx = 0.7; $0.cy = 0.28; $0.scale = 0.8 } } }, Tool("face.smiling", tr("Stiker", "Стикер")) { m.needClip { m.open(.sticker(false)) } }, Tool("theatermasks", tr("Memlar", "Мемы")) { m.needClip { m.open(.meme) } }, Tool("speaker.wave.3", tr("Tovushlar", "Звуки")) { m.needClip { m.player.pause(); m.sheet = .sfx } },
+            Tool("square.grid.2x2", tr("Shablon", "Шаблон"), on: Kesma.Pick.of(p.recipe) != nil) { m.needClip { m.open(.template) } }, Tool("plus.rectangle.on.rectangle", tr("Media", "Медиа")) { m.addMedia() }, Tool("textformat", tr("Matn", "Текст")) { m.addText() }, Tool("music.note", tr("Musiqa", "Музыка")) { m.player.pause(); m.sheet = .music }, Tool("mic", tr("Ovoz yozish", "Запись")) { m.record() },
+            Tool("pip", "PiP") { m.needClip { m.addLayer { $0.cx = 0.7; $0.cy = 0.28; $0.scale = 0.8 } } }, Tool("face.smiling", tr("Stiker", "Стикер")) { m.needClip { m.open(.sticker(false)) } }, Tool("theatermasks", tr("Memlar", "Мемы")) { m.needClip { m.open(.meme) } }, Tool("snowflake.circle", tr("Bezak", "Декор")) { m.needClip { m.open(.bezak(false)) } }, Tool("speaker.wave.3", tr("Tovushlar", "Звуки")) { m.needClip { m.player.pause(); m.sheet = .sfx } },
             Tool("captions.bubble", tr("Subtitr", "Субтитры")) { m.needClip { m.open(.subs) } }, Tool("sparkles", tr("Uslublar", "Стили")) { m.needClip { m.open(.quick) } }, Tool("aspectratio", tr("Format", "Формат")) { m.open(.ratio) }, Tool("square.filled.on.square", tr("Fon", "Фон")) { m.open(.bg) },
             Tool("metronome", tr("Ritm", "Ритм")) { m.needClip { m.open(.beat) } }, Tool("rectangle.split.2x2", tr("Kollaj", "Коллаж")) { m.open(.collage) }, Tool("seal", tr("Logotip", "Логотип")) { m.needClip { m.addLayer { $0.pin = $0.kind == .image; $0.cx = 0.84; $0.cy = 0.08; $0.scale = 0.35; $0.opacity = 0.85 } } }, Tool("photo", tr("Muqova", "Обложка")) { m.needClip { m.open(.cover) } },
             Tool("folder", tr("Fayldan", "Из файлов")) { m.addMediaFiles() },
@@ -126,6 +126,13 @@ struct EditorScreen: View {
     private func layerTools(_ p: Project, _ l: Layer) -> [Tool] {
         let tx = l.kind == .text, vd = l.kind == .video
         var r: [Tool] = []
+        if l.kind == .bezak {
+            return [Tool("snowflake.circle", tr("Boshqa bezak", "Другой декор")) { m.open(.bezak(true)) },
+                    Tool("arrow.right.to.line", tr("Boshi shu yer", "Начать здесь"), enabled: !l.pin) { m.mutate { $0.trimLayer(l.id, left: true, by: m.t - l.startUs); $0.done() } },
+                    Tool("arrow.left.to.line", tr("Oxiri shu yer", "Закончить здесь"), enabled: !l.pin) { m.mutate { $0.trimLayer(l.id, left: false, by: m.t - l.endUs); $0.done() } },
+                    Tool("pin", tr("Butun video", "Всё видео"), on: l.pin) { m.mutate { $0.editLayer { $0.pin.toggle() } } },
+                    Tool("trash", tr("O‘chirish", "Удалить"), red: true) { m.mutate { $0.delete() } }]
+        }
         if tx || l.kind == .meme { r.append(Tool("pencil", tr("Yozuv", "Надпись")) { m.open(.text) }) }
         if l.kind == .emoji { r.append(Tool("face.smiling", tr("Boshqa stiker", "Другой стикер")) { m.open(.sticker(true)) }) }
         if tx { r.append(Tool("paintbrush", tr("Uslub", "Стиль")) { m.open(.style) }) }

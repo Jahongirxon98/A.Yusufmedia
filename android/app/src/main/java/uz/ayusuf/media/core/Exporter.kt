@@ -377,6 +377,16 @@ class Exporter(private val p: Project, private val o: ExportOpts, private val di
                 val x = Exporter(p, o, dir)
                 dir.mkdirs(); if (p.clips.isEmpty()) throw FfError(tr("Loyihada video yo‘q", "В проекте нет видео"))
                 if (o.format == "mp3") Ff.run(x.sound(out), (x.totalSec * 1e6).toLong()) { onP(it * .98f) }
+                else if (p.gl) {
+                    // Tasvir OpenGL bilan chiziladi; murakkab qatlamlar (PiP, aralashtirish) qolsa, ularni FFmpeg ustiga qo‘shadi
+                    val (own, rest) = Scene.split(p); val v = File(dir, "gl.mp4"); val part = if (rest.isEmpty()) .92f else .55f
+                    GlExport.video(p, if (rest.isEmpty()) o else o.copy(quality = 2), own, x.frames, v) { onP(it * part) }; var src = v
+                    if (rest.isNotEmpty()) { val i = Ff.probe(v.path)!!; val us = x.frames * US / o.fps; src = File(dir, "gl2.mp4")
+                        val q = p.copy(clips = listOf(Clip(path = v.path, srcDurUs = i.durUs, outUs = min(us, i.durUs), hasAudio = false, width = i.width, height = i.height, fill = true)), layers = rest, audios = emptyList(), coverUs = -1)
+                        export(q, o.copy(format = "mp4"), tmp, src) { onP(part + it * (.92f - part)) } }
+                    if (o.format == "gif") Ff.run(listOf("-y", "-i", src.path, "-filter_complex", "[0:v]fps=${min(15, o.fps)},split[ga][gb];[ga]palettegen=stats_mode=diff[pal];[gb][pal]paletteuse=dither=bayer:bayer_scale=4", "-loop", "0", out.path), (x.totalSec * 1e6).toLong()) { onP(.92f + it * .06f) }
+                    else { val snd = File(dir, "ovoz.m4a"); Ff.run(x.sound(snd), (x.totalSec * 1e6).toLong()) { onP(.92f + it * .05f) }; Ff.run(listOf("-y", "-i", src.path, "-i", snd.path, "-map", "0:v:0", "-map", "1:a:0", "-c", "copy", "-movflags", "+faststart", out.path)) }
+                }
                 else {
                     val qs = x.parts(); val list = StringBuilder("ffconcat version 1.0\n"); val tot = x.frames.toFloat()
                     for ((i, q) in qs.withIndex()) {

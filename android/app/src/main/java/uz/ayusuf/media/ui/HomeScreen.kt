@@ -3,6 +3,7 @@ package uz.ayusuf.media.ui
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,7 +29,7 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun HomeScreen(tab: Int, setTab: (Int) -> Unit, onAuto: () -> Unit, onManual: () -> Unit, onOpen: (Project) -> Unit, onUse: (Recipe) -> Unit, onSample: () -> Unit) {
+fun HomeScreen(tab: Int, setTab: (Int) -> Unit, onAuto: () -> Unit, onManual: () -> Unit, onOpen: (Project) -> Unit, onUse: (List<Recipe>) -> Unit, onSample: () -> Unit) {
     val ctx = LocalContext.current; val scope = rememberCoroutineScope(); var list by remember { mutableStateOf<List<Project>?>(null) }; var n by remember { mutableIntStateOf(0) }; var help by remember { mutableStateOf(false) }
     LaunchedEffect(n) { list = withContext(Dispatchers.IO) { Store.list(ctx) } }
     val io: (() -> Unit) -> Unit = { f -> scope.launch { withContext(Dispatchers.IO) { f() }; n++ } }
@@ -78,46 +79,34 @@ private fun Projects(l: List<Project>?, onOpen: (Project) -> Unit, onNew: () -> 
 }
 
 // ---------------- Shablonlar ----------------
-private val pics = mapOf("travel" to listOf(0, 1, 2, 4), "wedding" to listOf(7, 4), "energy" to listOf(3, 6), "family" to listOf(4, 7, 1), "blog" to listOf(1, 3, 4), "food" to listOf(5), "business" to listOf(3, 2, 1), "sport" to listOf(6, 2), "meme" to listOf(1, 6, 5, 3))
-
+/** Ixcham ro‘yxat: bir qatorda uchta, har biri haqiqiy video bilan harakatlanib turadi. Kartaning o‘zi bosiladi. */
 @Composable
-fun TemplatesTab(onUse: (Recipe) -> Unit) {
-    val ctx = LocalContext.current; var cat by remember { mutableStateOf("") }; var show by remember { mutableStateOf<Recipe?>(null) }
+fun TemplatesTab(onUse: (List<Recipe>) -> Unit) {
+    var cat by remember { mutableStateOf("") }; var show by remember { mutableStateOf<Recipe?>(null) }; var multi by remember { mutableStateOf(false) }; var picked by remember { mutableStateOf(listOf<Recipe>()) }
+    fun pick(r: Recipe) { picked = if (r in picked) picked - r else if (picked.size >= Kesma.MAX) picked else picked + r }
     Column(Modifier.fillMaxSize()) {
-        Chips(listOf("" to Tx("Hammasi", "Все")) + Templates.categories.map { it.id to it.title }, { it.first == cat }, { it.second.s }, Modifier.padding(vertical = 8.dp)) { cat = it.first }
-        LazyVerticalGrid(GridCells.Fixed(2), Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 6.dp, 16.dp, 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { items(Templates.all.filter { cat.isEmpty() || it.category == cat }, { it.id }) { r -> TemplateCard(r, { show = r }) { onUse(r) } } }
+        LazyRow(Modifier.padding(vertical = 8.dp), contentPadding = PaddingValues(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item { Chip(if (multi) tr("Bir nechta: yoniq", "Несколько: вкл.") else tr("Bir nechta tanlash", "Выбрать несколько"), multi) { multi = !multi; picked = emptyList() } }
+            items(listOf("" to Tx("Hammasi", "Все")) + Templates.categories.map { it.id to it.title }, { it.first }) { c -> Chip(c.second.s, cat == c.first) { cat = c.first } } }
+        LazyVerticalGrid(GridCells.Fixed(3), Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(14.dp, 6.dp, 14.dp, 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { items(Templates.all.filter { cat.isEmpty() || it.category == cat }, { it.id }) { r -> TemplateCard(r, if (multi) picked.indexOf(r) else -1, { if (!multi) show = r }) { if (multi) pick(r) else onUse(listOf(r)) } } }
+        if (multi) Row(Modifier.fillMaxWidth().background(C.panel).padding(16.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) { T(if (picked.isEmpty()) tr("Shablonlarni ketma-ket bosing", "Нажимайте шаблоны по очереди") else tr("${picked.size} ta shablon tanlandi", "Выбрано шаблонов: ${picked.size}"), 14, C.dim, modifier = Modifier.weight(1f).padding(end = 10.dp), max = 2); Primary(tr("Davom etish", "Продолжить"), enabled = picked.isNotEmpty()) { onUse(picked) } }
     }
-    show?.let { r -> TemplatePreview(r, { show = null }) { show = null; onUse(r) } }
+    show?.let { r -> TemplatePreview(r, { show = null }) { show = null; onUse(listOf(r)) } }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TemplateCard(r: Recipe, view: () -> Unit, use: () -> Unit) {
-    val ctx = LocalContext.current; val num = r.id.filter { it.isDigit() }.toIntOrNull() ?: 0; val pic = r.json.optInt("cover", (pics[r.category] ?: listOf(2)).let { it[num % it.size] })
-    val b by produceState(Thumbs.peek(Sample.file2(ctx, pic).path, true, 0), pic) { if (value == null) value = withContext(Dispatchers.IO) { Sample.file(ctx, pic) }.let { Thumbs.get(it.path, true, 0) } }
-    val cf = remember(r.id) { Looks.colorMatrix(Clip(path = "", srcDurUs = 1, filter = Templates.color(r.colors[0])))?.let { ColorFilter.colorMatrix(ColorMatrix(it.array)) } }
-    Column(Modifier.clip(RoundedCornerShape(18.dp)).background(C.panel)) {
-        Box(Modifier.fillMaxWidth().height(170.dp).background(C.card2).clickable(onClick = view)) {
-            b?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = cf) }; Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33000000), Color.Transparent, Color(0xCC000000)))))
-            Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) { T(r.title.s, 17, bold = true, max = 2); T(tr("${fmtTime(r.durUs)} · ${r.assets} ta fayl", "${fmtTime(r.durUs)} · файлов: ${r.assets}"), 12, C.silver, max = 1) }
-            if (r.extra) Box(Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(8.dp)).background(Color.White).padding(7.dp, 3.dp)) { T(if (r.category == "meme") "😂" else "PRO", 11, Color.Black, true) }
-        }
-        Row(Modifier.padding(8.dp), Arrangement.spacedBy(6.dp)) { Box(Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(11.dp)).background(C.card2).clickable(onClick = view), Alignment.Center) { T(tr("Ko‘rish", "Смотреть"), 13, bold = true, max = 1) }; Box(Modifier.weight(1.1f).height(42.dp).clip(RoundedCornerShape(11.dp)).background(Color.White).clickable(onClick = use), Alignment.Center) { T(tr("Ishlatish", "Выбрать"), 13, Color.Black, true, max = 1) } }
-    }
+private fun TemplateCard(r: Recipe, n: Int, big: () -> Unit, use: () -> Unit) = Column(Modifier.combinedClickable(onClick = use, onLongClick = big)) {
+    Box(Modifier.fillMaxWidth().aspectRatio(9f / 16).clip(RoundedCornerShape(14.dp)).background(C.card2).border(if (n >= 0) 3.dp else 0.dp, if (n >= 0) Color.White else Color.Transparent, RoundedCornerShape(14.dp))) { TemplateAnim(r.id, Modifier.fillMaxSize()); if (n >= 0) OrderBadge(n + 1, Modifier.align(Alignment.TopEnd).padding(7.dp)) }
+    Spacer(Modifier.height(7.dp)); T(r.title.s, 14, bold = true, max = 1); T(tr("${r.durUs / US} soniya", "${r.durUs / US} секунд"), 12, C.dim, max = 1)
 }
 
-/** Namuna: shablon chizilgan suratlar bilan shu joyning o‘zida yig‘ilib ijro etiladi. */
+/** Kattaroq namuna: kartani bosib turganda ochiladi. */
 @Composable
-private fun TemplatePreview(r: Recipe, onClose: () -> Unit, onUse: () -> Unit) {
-    val ctx = LocalContext.current; val pv = remember { Preview(ctx.applicationContext) }; Ticker(pv); var ok by remember { mutableStateOf(false) }
-    LaunchedEffect(r.id) { val p = withContext(Dispatchers.IO) { val s = Sample.clips(ctx, r.assets, r.id.hashCode().and(7)); Templates.build(ctx, "_namuna", "", s, r) }; pv.set(p); ok = true; delay(150); pv.play() }
-    LaunchedEffect(pv.playing, pv.t) { if (ok && !pv.playing && pv.t > 0 && pv.t >= pv.project.totalUs) { delay(700); pv.play() } }
-    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) { pv.pause() }
-    DisposableEffect(Unit) { onDispose { pv.release() } }
-    Sheet(r.title.s, onClose, full = true) {
-        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp).clickable { pv.toggle() }, Alignment.Center) { if (ok) PreviewBox(pv, Modifier.fillMaxSize()) }
-        T(tr("Namuna chizilgan suratlar bilan. O‘zingizning ${r.assets} ta faylingiz bilan ajoyib chiqadi.", "Пример на рисованных кадрах. Для своего ролика возьмите ${r.assets} файлов."), 12, C.dim, modifier = Modifier.padding(18.dp, 8.dp).fillMaxWidth(), align = androidx.compose.ui.text.style.TextAlign.Center)
-        Primary(tr("Ishlatish", "Использовать"), Modifier.fillMaxWidth().padding(16.dp, 4.dp, 16.dp, 14.dp), onClick = onUse)
-    }
+private fun TemplatePreview(r: Recipe, onClose: () -> Unit, onUse: () -> Unit) = Sheet(r.title.s, onClose, full = true) {
+    Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp), Alignment.Center) { TemplateAnim(r.id, Modifier.fillMaxHeight().aspectRatio(9f / 16, true).clip(RoundedCornerShape(16.dp))) }
+    T(if (r.kesma.isNotEmpty()) tr("${r.durUs / US} soniya. Bitta video ham, bir nechta ham bo‘ladi.", "${r.durUs / US} секунд. Подойдёт и одно видео, и несколько.") else tr("${r.durUs / US} soniya. Tavsiya: ${r.assets} ta fayl.", "${r.durUs / US} секунд. Рекомендуем файлов: ${r.assets}."), 12, C.dim, modifier = Modifier.padding(18.dp, 8.dp).fillMaxWidth(), align = androidx.compose.ui.text.style.TextAlign.Center)
+    Primary(tr("Ishlatish", "Использовать"), Modifier.fillMaxWidth().padding(16.dp, 4.dp, 16.dp, 14.dp), onClick = onUse)
 }
 
 @Composable

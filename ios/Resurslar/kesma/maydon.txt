@@ -1,0 +1,3 @@
+A res:float2 sA:float2 sB:float2 xA:float4 xB:float4 fA:float4 fB:float4 mA:float4 mB:float4 oA:float2 oB:float2 bgc:float3 tr:int pr:float
+T res:float2 sA:float2 sB:float2 xA:float4 xB:float4 fA:float4 fB:float4 mA:float4 mB:float4 oA:float2 oB:float2 bgc:float3 tr:int pr:float
+L res:float2 lay:int winMode:int time:float win:float4 winBg:float3 winTilt:float wave:float glitch:float pix:float rad:float rgb:float flash:float black:float invert:float poster:float edge:float scan:float leak:float dust:float glow:float fish:float sketch:float thermal:float tilt:float blur:float bars:float sharp:float cb:float cc:float cs:float cm:float3x3 expo:float contr:float sat:float temp:float tint:float fade:float vig:float grain:float toneAmt:float toneS:float3 toneH:float3

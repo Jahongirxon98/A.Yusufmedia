@@ -62,6 +62,7 @@ class Preview(private val ctx: Context) {
                 if (d > 12 && (player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_ENDED || now - lastSeek > 250) && now - lastSeek > 60) { player.seekTo(pos); lastSeek = now }
             }
         }
+        fun soundOnly() { player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, true).build() }
         fun rest() { if (player.playWhenReady) player.pause() }
         fun release() { player.release() }
     }
@@ -73,6 +74,10 @@ class Preview(private val ctx: Context) {
     private val pips = LinkedHashMap<String, Slot>()
     private val audio = LinkedHashMap<String, Slot>()
     private var holdSince = 0L
+    /** Shablonli loyihalar tasviri; kerak bo‘lgandagina ochiladi. */
+    var gl: GlEngine? = null; private set
+    fun engine(): GlEngine = gl ?: GlEngine(ctx).also { gl = it }
+    private val clipSound = arrayOfNulls<Slot>(2)
 
     fun slotFor(s: Seg) = main[s.index % 2]
     fun pip(id: String) = pips[id]
@@ -96,7 +101,7 @@ class Preview(private val ctx: Context) {
     /** Har kadrda chaqiriladi. */
     fun tick(dtUs: Long) {
         if (playing) {
-            val wait = activeSegs().any { !it.clip.isPhoto && slotFor(it).let { s -> s.key == it.clip.id && s.stuck && !s.failed } }
+            val wait = !project.gl && activeSegs().any { !it.clip.isPhoto && slotFor(it).let { s -> s.key == it.clip.id && s.stuck && !s.failed } }
             val now = SystemClock.elapsedRealtime()
             if (wait) { if (holdSince == 0L) holdSince = now } else holdSince = 0
             if (!wait || now - holdSince > 2500) t = min(project.totalUs, t + min(dtUs, 100_000))
@@ -110,12 +115,21 @@ class Preview(private val ctx: Context) {
     private fun sync() {
         val p = project; val used = BooleanArray(2); val act = activeSegs()
         val next = p.segs.getOrNull((act.lastOrNull()?.index ?: -1) + 1)
+        if (p.gl) {
+            engine().show(p, t, playing); main.forEach { it.rest() }
+            for (s in act + listOfNotNull(next)) { val c = s.clip; val i = s.index % 2; if (used[i] || c.isPhoto || c.muted || !c.hasAudio || c.volume <= 0f || !File(c.path).exists()) continue
+                used[i] = true; val on = s in act; val lt = (t - s.startUs).coerceIn(0, c.durUs); val sl = clipSound[i] ?: Slot(false).also { clipSound[i] = it; it.soundOnly() }
+                sl.sync(c.id, c.path, min(c.inUs + (lt * c.speed.toDouble()).toLong(), max(c.inUs, c.outUs - 20_000)), playing && on, c.speed, if (on) clipVol(s, lt) else 0f, Looks.previewPitch(c.audioFx)) }
+            for (i in 0..1) if (!used[i]) clipSound[i]?.rest()
+        } else {
+        clipSound.forEach { it?.rest() }
         for (s in act + listOfNotNull(next)) {
             val c = s.clip; val i = s.index % 2; if (used[i] || c.isPhoto || !File(c.path).exists()) continue
             used[i] = true; val on = s in act; val lt = (t - s.startUs).coerceIn(0, c.durUs)
             main[i].sync(c.id, c.path, min(c.inUs + (lt * c.speed.toDouble()).toLong(), max(c.inUs, c.outUs - 20_000)), playing && on, c.speed, if (on) clipVol(s, lt) else 0f, Looks.previewPitch(c.audioFx))
         }
         for (i in 0..1) if (!used[i]) main[i].rest()
+        }
         for (l in p.layers) if (l.kind == LayerKind.VIDEO) {
             val a = p.startOf(l); val b = p.endOf(l)
             if (near(a, b) && File(l.path).exists()) {
@@ -148,5 +162,5 @@ class Preview(private val ctx: Context) {
             activeSegs().any { val c = it.clip; c.hasAudio && !c.muted && !c.isPhoto && c.volume > .3f && loud(c.path, c.inUs + ((t - it.startUs) * c.speed).toLong()) }
     }
 
-    fun release() { playing = false; main.forEach { it.release() }; pips.values.forEach { it.release() }; audio.values.forEach { it.release() }; pips.clear(); audio.clear() }
+    fun release() { playing = false; gl?.release(); gl = null; clipSound.forEach { it?.release() }; main.forEach { it.release() }; pips.values.forEach { it.release() }; audio.values.forEach { it.release() }; pips.clear(); audio.clear() }
 }

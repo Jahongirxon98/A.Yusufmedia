@@ -106,6 +106,6 @@ object Sampler {
         val m = Analyzer.measure(p.a + b, W * H, 0, p.t2)
         // Farq 1/4 soniyaga keltiriladi: baholash chegaralari shunga moslangan
         val d = m.diff * (250_000f / max(33_000L, abs(p.t2 - p.t))).coerceIn(.5f, 2f)
-        listOf(Analyzer.Frame(p.t, a.luma, a.sharp, d, a.sig), Analyzer.Frame(p.t2, m.luma, m.sharp, d, m.sig))
+        listOf(Analyzer.Frame(p.t, a.luma, a.sharp, d, a.sig, m.fx), Analyzer.Frame(p.t2, m.luma, m.sharp, d, m.sig, m.fx))
     }
 }

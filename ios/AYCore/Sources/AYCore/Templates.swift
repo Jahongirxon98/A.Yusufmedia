@@ -4,7 +4,7 @@ public struct Recipe: Identifiable, Sendable {
     public struct Title: Sendable { public let tx: Tx, at: Double, len: Double, y: Double, scale: Double, style: Int, anim: String }
     public let id: String, category: String, title: Tx, durUs: Us, assets: Int, weights: [Double]
     public let transitions: [String], transMs: Int, colors: [String], motions: [String], effects: [String], titleStyle: String
-    public let music: String, beat: Bool, cutSfx: String, pro: Bool, cover: Int?, memes: [(id: String, at: Double)], titles: [Title]?
+    public let music: String, beat: Bool, cutSfx: String, pro: Bool, kesma: Bool, cover: Int?, memes: [(id: String, at: Double)], titles: [Title]?
     public let raw: String
 
     public init(_ j: JSONDict) {
@@ -12,7 +12,7 @@ public struct Recipe: Identifiable, Sendable {
         func tx(_ j: JSONDict) -> Tx { Tx(j.str("uz"), j.str("ru")) }
         id = j.str("id"); category = j.str("category"); title = tx(j["title"] as? JSONDict ?? [:]); durUs = Us((j.dbl("durationSeconds", 15) * 1e6).rounded()); assets = j.int("suggestedAssets", 5)
         weights = (j["weights"] as? [NSNumber])?.map(\.doubleValue) ?? [1]; transitions = strs("transitions", "transition", "cut"); transMs = j.int("transitionMs"); colors = strs("colors", "color", "original"); motions = strs("motions", "motion", "none").map { $0 == "pulse" || $0 == "punch" ? "zoom_in" : $0 }; effects = j["effects"] as? [String] ?? []
-        titleStyle = j.str("titleStyle", "bold"); music = j.str("music"); beat = j.bool("beat"); cutSfx = j.str("cutSfx"); pro = j.bool("pro"); cover = (j["cover"] as? NSNumber)?.intValue
+        titleStyle = j.str("titleStyle", "bold"); music = j.str("music"); beat = j.bool("beat"); cutSfx = j.str("cutSfx"); pro = j.bool("pro"); kesma = j.bool("kesma"); cover = (j["cover"] as? NSNumber)?.intValue
         memes = j.list("memes").map { ($0.str("id"), $0.dbl("at")) }
         titles = j["titles"] == nil ? nil : j.list("titles").map { Title(tx: tx($0), at: $0.dbl("at"), len: $0.dbl("len", 2.5), y: $0.dbl("y", 0.5), scale: $0.dbl("scale", 1.4), style: $0.int("style", -1), anim: $0.str("anim", "pop")) }
         raw = (try? JSONSerialization.data(withJSONObject: j)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
@@ -109,13 +109,17 @@ public struct Mood: Identifiable, Sendable {
 /// Kichik o‘lchamdagi kadr bahosi: qorong‘i, xira, titragan va takror joylar past ball oladi.
 public struct FrameScore: Sendable {
     public static let side = 48
-    public var t: Us; public let luma: Double, sharp: Double, diff: Double, sig: [Int]; public var score = 0.0
-    public init(t: Us, pixels p: [UInt8], previous q: [UInt8]?) {
-        let n = Self.side; var s = 0, lap = 0.0, d = 0, g = [Int](repeating: 0, count: 64)
+    public var t: Us; public let luma: Double, sharp: Double, sig: [Int], fx: Double; public var diff: Double, score = 0.0
+    /// gap — ikki kadr orasi (µs); farq 250 ms ga keltiriladi.
+    public init(t: Us, pixels p: [UInt8], previous q: [UInt8]?, gap: Us = 250_000) {
+        let n = Self.side; var s = 0, lap = 0.0, d = 0, g = [Int](repeating: 0, count: 64), col = [Double](repeating: 0, count: Self.side)
         for y in 0..<n { for x in 0..<n { let v = Int(p[y * n + x]); s += v; g[(y * 8 / n) * 8 + x * 8 / n] += v
-            if x > 0, y > 0, x < n - 1, y < n - 1 { let l = 4 * v - Int(p[y * n + x - 1]) - Int(p[y * n + x + 1]) - Int(p[(y - 1) * n + x]) - Int(p[(y + 1) * n + x]); lap += Double(l * l) }
-            if let q { d += abs(v - Int(q[y * n + x])) } } }
-        let k = Double(n * n); self.t = t; luma = Double(s) / k; sharp = (lap / k).squareRoot(); diff = Double(d) / k; sig = g.map { $0 * 64 / (n * n) }
+            if x > 0, y > 0, x < n - 1, y < n - 1 { let l = 4 * v - Int(p[y * n + x - 1]) - Int(p[y * n + x + 1]) - Int(p[(y - 1) * n + x]) - Int(p[(y + 1) * n + x]); lap += Double(l * l); col[x] += Double(abs(l)) * 0.5 }
+            if let q { let z = abs(v - Int(q[y * n + x])); d += z; col[x] += Double(z) * 2 } } }
+        // Diqqat markazi: harakat va mayda tafsilot ko‘proq bo‘lgan ustun
+        let avg = col.reduce(0, +) / Double(n); var mm = 0.0, mx = 0.0; for x in 0..<n { let z = max(0, col[x] - avg); mm += z; mx += z * (Double(x) + 0.5) / Double(n) }
+        fx = mm > 0 ? 0.5 + (mx / mm - 0.5) * 0.8 : 0.5
+        let k = Double(n * n); self.t = t; luma = Double(s) / k; sharp = (lap / k).squareRoot(); diff = Double(d) / k * min(2, max(0.5, 250_000 / Double(max(33_000, gap)))); sig = g.map { $0 * 64 / (n * n) }
     }
     public static func rate(_ f: [FrameScore]) -> [FrameScore] {
         guard !f.isEmpty else { return f }; let top = max(3, f.map(\.sharp).sorted()[min(f.count - 1, Int(Double(f.count) * 0.9))])

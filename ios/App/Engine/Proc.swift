@@ -368,27 +368,34 @@ private extension Clip {
 /// Avtomontaj uchun kadr tahlili.
 actor Analyzer {
     static let shared = Analyzer()
-    private var cache: [String: [FrameScore]] = [:]
+    private var jobs: [String: Task<[FrameScore], Never>] = [:]
 
+    /// Butun video emas, 3–16 ta nuqta ochiladi, har birida ikki yaqin kadr. Bir fayl ikki marta tahlil qilinmaydi.
     func scores(_ u: URL, _ dur: Us) async -> [FrameScore] {
-        if let c = cache[u.path] { return c }
+        if let j = jobs[u.path] { return await j.value }
+        let j = Task.detached(priority: .userInitiated) { await Self.work(u, dur) }
+        jobs[u.path] = j
+        return await j.value
+    }
+    private static func work(_ u: URL, _ dur: Us) async -> [FrameScore] {
         let g = AVAssetImageGenerator(asset: AVURLAsset(url: u))
         g.appliesPreferredTrackTransform = true
         g.maximumSize = CGSize(width: 128, height: 128)
-        g.requestedTimeToleranceBefore = CMTime(value: 1, timescale: 10)
-        g.requestedTimeToleranceAfter = CMTime(value: 1, timescale: 10)
-        let n = min(240, max(2, Int(dur / 250_000))), times = (0..<n).map { CMTime(us: dur * Us($0) / Us(n)) }
-        var r: [FrameScore] = [], prev: [UInt8]?, i = 0
+        g.requestedTimeToleranceBefore = CMTime(value: 1, timescale: 30)
+        g.requestedTimeToleranceAfter = CMTime(value: 1, timescale: 30)
+        let gap: Us = 130_000, n = min(16, max(3, Int(dur / 1_500_000)))
+        let times = (0..<n).flatMap { i -> [CMTime] in let t = max(0, Us(Double(dur) * (Double(i) + 0.5) / Double(n)) - gap / 2); return [CMTime(us: t), CMTime(us: min(dur - 1, t + gap))] }
+        var r: [FrameScore] = [], first: (Us, [UInt8])?, i = 0
         for await x in g.images(for: times) {
             defer { i += 1 }
-            guard let c = try? x.image else { continue }
-            let p = Self.gray(c)
-            r.append(FrameScore(t: x.requestedTime.us, pixels: p, previous: prev))
-            prev = p
+            let c = try? x.image
+            if i % 2 == 0 { first = c.map { (x.requestedTime.us, gray($0)) }; if let f = first { r.append(FrameScore(t: f.0, pixels: f.1, previous: nil)) }; continue }
+            guard let c, let f = first else { continue }
+            let q = FrameScore(t: x.requestedTime.us, pixels: gray(c), previous: f.1, gap: max(1, x.requestedTime.us - f.0))
+            r[r.count - 1].diff = q.diff
+            r.append(q)
         }
-        r = FrameScore.rate(r)
-        cache[u.path] = r
-        return r
+        return FrameScore.rate(r)
     }
     static func gray(_ i: CGImage) -> [UInt8] {
         let n = FrameScore.side

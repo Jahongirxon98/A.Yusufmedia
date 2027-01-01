@@ -10,9 +10,9 @@ import java.net.URL
 import kotlin.math.roundToLong
 
 object Music {
-    class Track(val id: String, val title: Tx, val mood: String, val bpm: Int, val bar: Int, val durUs: Long, val file: String, val author: String, val rights: String, val credit: String, val scope: String) {
+    class Track(val id: String, val title: Tx, val mood: String, val bpm: Int, val bar: Int, val durUs: Long, val file: String, val author: String, val rights: String, val credit: String, val scope: String, val beatUs: Double = 60e6 / bpm, val offUs: Long = 0) {
         /** Asl kompozitsiyaning aniq urishlari: tempo ma’lum, shuning uchun tahlil kerak emas. */
-        fun beats(): List<Long> { val s = 60e6 / bpm; return generateSequence(0) { it + 1 }.map { (it * s).roundToLong() }.takeWhile { it < durUs }.toList() }
+        fun beats(): List<Long> { return generateSequence(0) { it + 1 }.map { offUs + (it * beatUs).roundToLong() }.takeWhile { it < durUs }.toList() }
     }
     class Sfx(val id: String, val title: Tx, val file: String, val durUs: Long)
 
@@ -26,6 +26,7 @@ object Music {
         fun tx(o: JSONObject) = o.getJSONObject("title").let { Tx(it.getString("uz"), it.getString("ru")) }
         tracks = JSONObject(c.assets.open("music/katalog.json").bufferedReader().readText()).getJSONArray("tracks").let { a -> List(a.length()) { a.getJSONObject(it).let { t ->
             Track(t.getString("id"), tx(t), t.getString("mood"), t.getInt("bpm"), t.getInt("beatsPerBar"), t.getLong("durationUs"), t.getString("file"), t.getString("author"), t.getString("rights"), t.optString("credit"), t.optString("scope")) } } }
+        Kesma.load(c); tracks = tracks + Kesma.music
         effects = JSONObject(c.assets.open("sfx/katalog.json").bufferedReader().readText()).getJSONArray("sfx").let { a -> List(a.length()) { a.getJSONObject(it).let { t -> Sfx(t.getString("id"), tx(t), t.getString("file"), t.getLong("durationUs")) } } }
     }
     fun find(id: String) = tracks.firstOrNull { it.id == id }

@@ -26,7 +26,7 @@ final class ScreenTests: XCTestCase {
     func testYurish() {
         app.launch()
         tap("O‘zbekcha"); shot("bosh_uz"); tap("Русский"); shot("bosh_ru"); tap("O‘zbekcha")
-        tap("Shablonlar"); sleep(2); shot("shablonlar"); tap("Ko‘rish"); sleep(3); shot("shablon_namuna"); tap("Yopish"); tap("Asosiy"); tap("Yordam"); sleep(1); shot("yordam")
+        tap("Shablonlar"); sleep(2); shot("shablonlar"); tap("Bir nechta tanlash"); for x in ["Zarba", "Glitch"] { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", x)).firstMatch.tap() }; sleep(1); shot("shablonlar_kop"); tap("Asosiy"); tap("Yordam"); sleep(1); shot("yordam")
     }
     func testMontaj() {
         app.launch(); tap("O‘zbekcha")
@@ -38,6 +38,10 @@ final class ScreenTests: XCTestCase {
         if k.waitForExistence(timeout: 5) { k.tap() } else { app.otherElements["Klip 1"].firstMatch.tap() }
         sleep(1); shot("klip"); tool("Rang"); sleep(2); shot("panel_rang"); tap("Tasdiqlash")
         tool("Kesish"); sleep(2); shot("kesish"); tap("1:1"); shot("kesish_1x1"); tap("Tayyor")
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap(); sleep(1)
+        tool("Shablon"); sleep(6); shot("shablon_panel")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Glitch'")).firstMatch.tap(); sleep(8); shot("shablon_glitch")
+        tap("Yozuvni almashtirish"); sleep(2); shot("yozuvlar"); tap("Tasdiqlash"); tool("Bezak"); sleep(3); shot("bezaklar"); tap("Tasdiqlash")
         tap("Eksport"); sleep(1); shot("eksport"); tap("720p"); tap("Saqlash")
         let al = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK', 'Ruxsat berish'}")).firstMatch
         if al.waitForExistence(timeout: 120) { al.tap() }

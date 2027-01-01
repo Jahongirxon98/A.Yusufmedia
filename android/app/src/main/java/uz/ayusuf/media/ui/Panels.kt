@@ -29,7 +29,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-enum class Panel { NONE, SPEED, VOLUME, FIT, FILTER, ADJUST, EFFECT, MOTION, TRANSITION, BG, RATIO, PHOTO, VOICEFX, CURVE, SLOW, STABLE, FACE, BGREMOVE, SILENCE, TEXT, STYLE, ANIM, TRANSFORM, FRAME, BLEND, CHROMA, AVOL, AFX, LSPEED, COVER, BEAT, SUBS, SUBAUTO, QUICK, COLLAGE, STICKER, MEME, RECORD }
+enum class Panel { NONE, SPEED, VOLUME, FIT, FILTER, ADJUST, EFFECT, MOTION, TRANSITION, BG, RATIO, PHOTO, VOICEFX, CURVE, SLOW, STABLE, FACE, BGREMOVE, SILENCE, TEXT, STYLE, ANIM, TRANSFORM, FRAME, BLEND, CHROMA, AVOL, AFX, LSPEED, COVER, BEAT, SUBS, SUBAUTO, QUICK, COLLAGE, STICKER, MEME, RECORD, TEMPLATE, BEZAK, CAPTIONS }
 
 /** Panel sarlavhasi: ✕ — o‘zgarishni qaytarish, ✓ — tasdiqlash. O‘zgarish shu zahoti kadrda ko‘rinadi. */
 @Composable
@@ -67,7 +67,7 @@ fun NamedGrid(l: List<Named>, sel: String, onPick: (String) -> Unit) = FlowRow2 
 
 @Composable
 fun SpeedPanel(es: EditorState) { val k = es.clip ?: return; Slide(tr("Tezlik", "Скорость"), k.speed, .25f..4f, { "${n(it.toDouble(), 2)}×" }) { v -> es.editClip(true) { it.copy(speed = (v * 20).toInt() / 20f) } }
-    Chips(listOf(.25f, .5f, .75f, 1f, 1.5f, 2f, 3f, 4f), { abs(it - k.speed) < .01f }, { "${n(it.toDouble(), 2)}×" }) { v -> es.editClip(true) { it.copy(speed = v) } }; Label(tr("Natijaviy uzunlik: ", "Длина: ") + fmtTime(k.durUs, true)) }
+    Chips(listOf(.25f, .5f, .75f, 1f, 1.5f, 2f, 3f, 4f), { abs(it - k.speed) < .01f }, { "${n(it.toDouble(), 2)}×" }) { v -> es.editClip(true) { it.copy(speed = v) } }; if (!k.isPhoto) { Label(tr("Klip ichida", "Внутри клипа")); Chips(Kesma.ramp, { it.id == k.ramp }, { it.title.s }) { r -> es.editClip(true) { it.copy(ramp = r.id) } } }; Label(tr("Natijaviy uzunlik: ", "Длина: ") + fmtTime(k.durUs, true)) }
 
 @Composable
 fun FitPanel(es: EditorState) { val k = es.clip ?: return
@@ -106,7 +106,7 @@ fun BgPanel(es: EditorState) { val p = es.project; Label(tr("Video kadrga to‘l
 @Composable
 fun TextPanel(es: EditorState) { val l = es.layer ?: return
     val meme = l.kind == LayerKind.MEME; var v by remember(l.id) { mutableStateOf(if (meme) Memes.captionOf(l) else l.text) }
-    Column(Modifier.padding(horizontal = 16.dp)) { Field(v, tr("Matn kiriting", "Введите текст"), lines = 4) { s -> v = s; es.editLayer(true) { it.copy(text = if (meme) Memes.idOf(it) + "|" + s else s) } } }
+    Column(Modifier.padding(horizontal = 16.dp)) { Field(v, tr("Matn kiriting", "Введите текст"), lines = 4) { s -> v = s; if (!meme && Kesma.captionNo(l) != null && s.isNotBlank()) es.live(Kesma.caption(es.project, l.id, s)) else es.editLayer(true) { it.copy(text = if (meme) Memes.idOf(it) + "|" + s else s) } } }
     if (!meme) Row(Modifier.fillMaxWidth().padding(16.dp, 8.dp), Arrangement.spacedBy(8.dp)) { listOf("‘", "’", "«", "»", "—", "№").forEach { c -> Box(Modifier.size(44.dp, 38.dp).clip(RoundedCornerShape(10.dp)).background(C.card2).clickable { v += c; es.editLayer(true) { it.copy(text = v) } }, Alignment.Center) { T(c, 17) } } }
     if (l.sub || l.kind == LayerKind.TEXT) TimeRow(es, l) }
 
@@ -122,7 +122,9 @@ private fun TimeRow(es: EditorState, l: Layer) = Row(Modifier.fillMaxWidth().pad
 fun StylePanel(es: EditorState) { val l = es.layer ?: return; 
     fun s(f: (Layer) -> Layer) = es.editLayer(true, f = f)
     val prev = remember { Render.styles.associateWith { st -> runCatching { Render.text(st.name.s, Render.applyStyle(Layer(kind = LayerKind.TEXT, text = st.name.s), st), 34f, 400f, -1, -1f).asImageBitmap() }.getOrNull() } }
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(Render.styles) { st -> Box(Modifier.height(52.dp).widthIn(min = 80.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF55595F)).clickable { s { Render.applyStyle(it, st) } }.padding(horizontal = 8.dp), Alignment.Center) { prev[st]?.let { Image(it, st.name.s, Modifier.height(34.dp)) } ?: T(st.name.s) } } }
+    if (l.kind == LayerKind.TEXT) { KstRow(l) { f -> s(f) }; if (l.kst.isNotEmpty()) { Label(tr("Rang", "Цвет")); Swatches(l.color) { c -> s { it.copy(color = c) } }; Label(tr("Oddiy uslublar", "Обычные стили")) } else Spacer(Modifier.height(8.dp)) }
+    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(Render.styles) { st -> Box(Modifier.height(52.dp).widthIn(min = 80.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF55595F)).clickable { s { Render.applyStyle(it, st).copy(kst = "", textAnim = if (Kesma.isK(it.textAnim)) "none" else it.textAnim) } }.padding(horizontal = 8.dp), Alignment.Center) { prev[st]?.let { Image(it, st.name.s, Modifier.height(34.dp)) } ?: T(st.name.s) } } }
+    if (l.kst.isNotEmpty()) return
     Label(tr("Shrift", "Шрифт")); Chips(Render.fontNames.indices.toList(), { it == l.font }, { Render.fontNames[it].s }) { i -> s { it.copy(font = i) } }; Label(tr("Rang", "Цвет")); Swatches(l.color) { c -> s { it.copy(color = c) } }
     FlowRow2 { Chip(tr("Qalin", "Жирный"), l.bold) { s { it.copy(bold = !it.bold) } }; Chip(tr("Kursiv", "Курсив"), l.italic) { s { it.copy(italic = !it.italic) } }; Chip(tr("KATTA", "ЗАГЛАВНЫЕ"), l.caps) { s { it.copy(caps = !it.caps) } }; Chip(tr("Soya", "Тень"), l.shadow) { s { it.copy(shadow = !it.shadow) } }
         Chip(listOf(tr("Chapga", "Влево"), tr("Markazda", "По центру"), tr("O‘ngga", "Вправо"))[l.align], false) { s { it.copy(align = (it.align + 1) % 3) } } }
@@ -133,7 +135,7 @@ fun StylePanel(es: EditorState) { val l = es.layer ?: return;
 
 @Composable
 fun AnimPanel(es: EditorState) { val l = es.layer ?: return; Label(tr("Kirish", "Появление")); NamedGrid(Looks.layerIn, l.animIn) { v -> es.editLayer(true) { it.copy(animIn = v) } }; Label(tr("Chiqish", "Исчезание")); NamedGrid(Looks.layerOut, l.animOut) { v -> es.editLayer(true) { it.copy(animOut = v) } }
-    if (l.kind == LayerKind.TEXT) { Label(tr("Matn effekti", "Эффект текста")); NamedGrid(Looks.textAnims, l.textAnim) { v -> es.editLayer(true) { it.copy(textAnim = v) } }; if (l.textAnim == "karaoke") { Label(tr("Karaoke rangi", "Цвет караоке")); Swatches(l.karaokeColor) { c -> es.editLayer(true) { it.copy(karaokeColor = c) } } } } }
+    if (l.kind == LayerKind.TEXT) { Label(tr("Matn effekti", "Эффект текста")); NamedGrid(if (l.kst.isNotEmpty()) Looks.textAnimsK else Looks.textAnims, l.textAnim) { v -> es.editLayer(true) { it.copy(textAnim = v) } }; if (l.textAnim == "karaoke") { Label(tr("Karaoke rangi", "Цвет караоке")); Swatches(l.karaokeColor) { c -> es.editLayer(true) { it.copy(karaokeColor = c) } } } } }
 
 @Composable
 fun TransformPanel(es: EditorState) { val l = es.layer ?: return; val k = Keys.at(l.keys, es.localTime(), l.base)

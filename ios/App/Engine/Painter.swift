@@ -21,9 +21,9 @@ final class Painter {
 
     /// Klipni qayta ishlashda (odam foni, yuz, stabilizatsiya) kadrni o‘zi chizuvchi funksiya.
     typealias Custom = (_ t: Us, _ size: CGSize, _ frames: [String: CIImage]) -> CIImage
-    private let custom: Custom?
+    private let custom: Custom?, shader: Bool
 
-    init(_ p: Project, custom: Custom? = nil) { self.p = p; segs = p.segs; total = p.totalUs; self.custom = custom }
+    init(_ p: Project, custom: Custom? = nil) { self.p = p; segs = p.segs; total = p.totalUs; self.custom = custom; shader = p.gl }
 
     /// frames — klip yoki qatlam id bo‘yicha video kadrlar (to‘g‘ri burilgan, boshi 0,0 da).
     func render(at t: Us, size: CGSize, frames: [String: CIImage]) -> CIImage {
@@ -31,7 +31,9 @@ final class Painter {
         if let custom { return custom(t, size, frames).cropped(to: r).composited(over: CIImage(color: .black).cropped(to: r)) }
         let on = segs.filter { t >= $0.startUs && t < $0.endUs }
         var out: CIImage
-        if on.count >= 2 {
+        if shader, let s = KScene.at(p, segs, total, t, Int(size.width), Int(size.height)), let k = KRender.shared, let i = k.draw(s, size: size, frames: { c in c.isPhoto ? frames[c.id] ?? Self.photo(self.p.id, c.path) : frames[c.id] }) {
+            out = i.cropped(to: r)
+        } else if on.count >= 2 {
             let a = on[on.count - 2], b = on[on.count - 1]
             let q = min(1, max(0, Double(t - b.startUs) / Double(max(1, a.endUs - b.startUs))))
             out = Self.transition(a.clip.transition, clip(a, t, size, frames), clip(b, t, size, frames), q, r)
@@ -106,7 +108,12 @@ final class Painter {
         // Eng katta masshtabda bir marta chiziladi, keyin kichraytiriladi
         let ms = max(l.keys.map(\.s).max() ?? l.scale, 0.01)
         var img: CIImage, z = k.s * a.s / ms
+        if l.kind == .bezak || !l.kst.isEmpty {
+            guard let c = Bezak.image(l, size: size, t: t, dur: dur, abs: p.start(l) + t) else { return nil }
+            return CIImage(cgImage: c, options: [.colorSpace: NSNull()])
+        }
         switch l.kind {
+        case .bezak: return nil
         case .text, .emoji:
             let n = l.text.count, rv = l.textAnim == "typewriter" && l.kind == .text ? Looks.reveal(l, t: t, dur: dur) : -1
             let kar = l.textAnim == "karaoke" && l.kind == .text ? min(1, Double(t) / Double(dur)) : -1

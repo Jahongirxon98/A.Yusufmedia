@@ -20,7 +20,7 @@ struct Timeline: View {
     var body: some View {
         GeometryReader { g in
             let p = m.p, segs = p.segs, W = g.size.width, mid = W / 2, off = mid - x(pl.t)
-            let top = p.layers.filter { $0.kind == .text || $0.kind == .emoji || $0.kind == .meme }, med = p.layers.filter(\.media)
+            let top = p.layers.filter { $0.kind == .text || $0.kind == .emoji || $0.kind == .meme || $0.kind == .bezak }, med = p.layers.filter(\.media)
             ZStack(alignment: .topLeading) {
                 C.bg
                 VStack(alignment: .leading, spacing: 3) {
@@ -140,8 +140,8 @@ struct Timeline: View {
             ForEach(Array(l.enumerated()), id: \.element.id) { i, y in
                 let a = off + x(p.start(y)), w = max(10, x(p.end(y) - p.start(y)))
                 if a + w > -40, a < W + 40 {
-                    bar(.layer(y.id), a, w, W, color: y.kind == .meme ? C.laneMeme : y.media ? C.laneMedia : C.laneText, icon: y.kind == .meme ? "theatermasks.fill" : y.kind == .video ? "video.fill" : y.kind == .image ? "photo.fill" : y.sub ? "captions.bubble.fill" : "textformat",
-                        text: y.kind == .meme ? Meme.find(Meme.split(y).id).name.s : y.text.replacingOccurrences(of: "\n", with: " "), keys: y.keys.map { x($0.t) }, fixed: y.pin,
+                    bar(.layer(y.id), a, w, W, color: y.kind == .meme || y.kind == .bezak ? C.laneMeme : y.media ? C.laneMedia : C.laneText, icon: y.kind == .bezak ? "sparkles" : y.kind == .meme ? "theatermasks.fill" : y.kind == .video ? "video.fill" : y.kind == .image ? "photo.fill" : y.sub ? "captions.bubble.fill" : "textformat",
+                        text: y.kind == .bezak ? Kesma.ov.first { $0.id == y.text }?.title.s ?? y.text : y.kind == .meme ? Meme.find(Meme.split(y).id).name.s : y.text.replacingOccurrences(of: "\n", with: " "), keys: y.keys.map { x($0.t) }, fixed: y.pin,
                         trim: { left, d in m.mutate { $0.trimLayer(y.id, left: left, by: us(d)) } }, shift: { d in m.mutate { $0.shiftLayer(y.id, by: us(d)) } })
                         .offset(y: CGFloat(k[i]) * (laneH + 3))
                 }

@@ -29,6 +29,8 @@ class Recipe(val json: JSONObject) {
     val beat = json.optBoolean("beat", false)
     val cutSfx: String = json.optString("cutSfx", "")
     val extra = json.optBoolean("pro", false)
+    /** Kesma uslubidagi shablon: namunasi kesma/anim papkasida */
+    val kesma: String = json.optString("kesma", "")
     val memes: List<Pair<String, Double>> = json.optJSONArray("memes")?.let { a -> List(a.length()) { a.getJSONObject(it).let { m -> m.getString("id") to m.getDouble("at") } } } ?: emptyList()
     class Title(val tx: Tx, val at: Double, val len: Double, val y: Float, val scale: Float, val style: Int, val anim: String)
     val titles: List<Title>? = json.optJSONArray("titles")?.let { a -> List(a.length()) { a.getJSONObject(it).let { t -> Title(Tx(t.getString("uz"), t.getString("ru")), t.optDouble("at", 0.0), t.optDouble("len", 2.5), t.optDouble("y", .5).toFloat(), t.optDouble("scale", 1.4).toFloat(), t.optInt("style", -1), t.optString("anim", "pop")) } } }
@@ -46,7 +48,7 @@ object Templates {
     fun load(c: Context) {
         if (all.isNotEmpty()) return
         val a = parse(c.assets.open("AYusuf_48_shablon.json").bufferedReader().readText()); val b = parse(c.assets.open("AYusuf_qoshimcha.json").bufferedReader().readText())
-        categories = b.first + a.first; base = a.second; all = b.second + a.second
+        Kesma.load(c); val ks = Kesma.categories; categories = ks.take(1) + b.first + ks.drop(1) + a.first; base = a.second; all = Kesma.recipes + b.second + a.second
     }
     private fun parse(s: String): Pair<List<Category>, List<Recipe>> {
         val j = JSONObject(s); fun arr(k: String): JSONArray = j.optJSONArray(k) ?: JSONArray()

@@ -18,7 +18,7 @@ import kotlin.random.Random
 /** Kadr sifatini kichik o‘lchamda baholaydi: qorong‘i, xira, titragan va takror joylar past ball oladi. */
 object Analyzer {
     const val W = 48; const val H = 48
-    class Frame(val t: Long, val luma: Float, val sharp: Float, val diff: Float, val sig: IntArray) { var score = 0f }
+    class Frame(val t: Long, val luma: Float, val sharp: Float, val diff: Float, val sig: IntArray, val fx: Float = .5f) { var score = 0f }
 
     private val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO); private val gate = Semaphore(2)
     private val jobs = HashMap<String, Deferred<List<Frame>>>()
@@ -36,14 +36,17 @@ object Analyzer {
 
     fun measure(b: ByteArray, q: Int, prev: Int, t: Long): Frame {
         var s = 0L; var lap = 0.0; var d = 0L; val sig = IntArray(64)
+        val col = FloatArray(W)
         fun p(x: Int, y: Int, o: Int = q) = b[o + y * W + x].toInt() and 255
         for (y in 0 until H) for (x in 0 until W) {
             val v = p(x, y); s += v; sig[(y * 8 / H) * 8 + x * 8 / W] += v
-            if (x in 1 until W - 1 && y in 1 until H - 1) { val l = 4 * v - p(x - 1, y) - p(x + 1, y) - p(x, y - 1) - p(x, y + 1); lap += l * l }
-            if (prev >= 0) d += abs(v - p(x, y, prev))
+            if (x in 1 until W - 1 && y in 1 until H - 1) { val l = 4 * v - p(x - 1, y) - p(x + 1, y) - p(x, y - 1) - p(x, y + 1); lap += l * l; col[x] += abs(l) * .5f }
+            if (prev >= 0) { val z = abs(v - p(x, y, prev)); d += z; col[x] += z * 2f }
         }
         val k = (W * H).toFloat(); for (i in sig.indices) sig[i] = sig[i] * 64 / (W * H)
-        return Frame(t, s / k, sqrt(lap / k).toFloat(), if (prev >= 0) d / k else 0f, sig)
+        // Diqqat markazi: harakat va mayda tafsilot ko‘proq bo‘lgan ustun
+        val base = col.average().toFloat(); var m = 0f; var mx = 0f; for (x in col.indices) { val z = max(0f, col[x] - base); m += z; mx += z * (x + .5f) / W }
+        return Frame(t, s / k, sqrt(lap / k).toFloat(), if (prev >= 0) d / k else 0f, sig, if (m > 0) (.5f + (mx / m - .5f) * .8f) else .5f)
     }
 
     fun rate(f: List<Frame>) {
@@ -127,7 +130,7 @@ object AutoMontage {
             if (c.isPhoto) continue
             val f = runCatching { Analyzer.analyze(tmp, c) }.getOrDefault(emptyList())
             val lo = if (multi && c.outUs - c.inUs < c.srcDurUs) c.inUs else 0L; val hi = if (lo > 0 || (multi && c.outUs < c.srcDurUs)) c.outUs else c.srcDurUs
-            val slot = Templates.f2us(b[i + 1] - b[i]); val w = Analyzer.windows(f.filter { it.t in lo until hi }.map { x -> Analyzer.Frame(x.t - lo, x.luma, x.sharp, x.diff, x.sig).also { it.score = x.score } }, hi - lo, min(slot + 250_000, hi - lo), used)
+            val slot = Templates.f2us(b[i + 1] - b[i]); val w = Analyzer.windows(f.filter { it.t in lo until hi }.map { x -> Analyzer.Frame(x.t - lo, x.luma, x.sharp, x.diff, x.sig, x.fx).also { it.score = x.score } }, hi - lo, min(slot + 250_000, hi - lo), used)
             val pick = if (seed == 0) w[0] else w[(seed + rnd.nextInt(2)) % min(w.size, 4)]
             starts[i] = lo + pick.first; Analyzer.sigAt(f, starts[i] + slot / 2)?.let { used += it }
         }
