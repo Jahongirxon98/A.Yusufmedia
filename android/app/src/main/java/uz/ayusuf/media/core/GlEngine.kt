@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import android.view.TextureView
+import android.view.View
 import uz.ayusuf.media.gl.Dec
 import uz.ayusuf.media.gl.Gl
 import java.util.concurrent.CountDownLatch
@@ -22,7 +23,7 @@ import kotlin.math.min
 
 /** Shablonli loyihani jonli ko‘rsatadi. Chizish alohida oqimda, vaqtni [Preview] beradi. */
 class GlEngine(ctx: Context) : TextureView.SurfaceTextureListener {
-    val view = TextureView(ctx).apply { isOpaque = true; surfaceTextureListener = this@GlEngine }
+    val view: View = if (noTexture) View(ctx) else TextureView(ctx).apply { isOpaque = true; surfaceTextureListener = this@GlEngine }
     private val th = HandlerThread("gl", android.os.Process.THREAD_PRIORITY_DISPLAY).apply { start() }; private val h = Handler(th.looper); private val ui = Handler(Looper.getMainLooper()); private val work = Executors.newFixedThreadPool(2)
     private var gl: Gl? = null; private var pool: Dec.Pool? = null; private var win: EGLSurface? = null; private var last: Gl.Tex? = null; private var wanted = HashMap<String, Long>()
     @Volatile private var p: Project? = null; @Volatile private var t = 0L; @Volatile private var live = false; @Volatile private var closed = false
@@ -45,7 +46,7 @@ class GlEngine(ctx: Context) : TextureView.SurfaceTextureListener {
         if (d.busy) { if (!wait) return if (d.shown >= 0) d.tex else last; var k = 0; while (d.busy && k++ < 400) SystemClock.sleep(5) }
         try {
             d.open()
-            if (wait) { if (fresh || d.shown < 0 && d.held < 0 || d.shown > us + 1000 || us - d.shown > 600_000) d.seek(us); d.to(us, 1500) }
+            if (wait) { if (fresh || d.shown < 0 && d.held < 0 || d.shown > us + 1000 || us - d.shown > 600_000) d.seek(us); if (!d.to(us, 1500) && !po.soft && (d.shown < 0 || us - d.shown > 400_000)) { po.soft = true; d.reset(true); d.seek(us); d.to(us, 2500) } }
             else { if (d.shown >= 0 && (d.shown > us + 200_000 || us - d.shown > 1_500_000)) { prep(d, us); return d.tex }; d.to(us, 3) }
         } catch (e: Exception) { fail(d, e); return last }
         if (d.shown < 0) return last; if (i.mip || d.tex.mip) g.mip(d.tex, i.mip); last = d.tex; return d.tex
@@ -72,6 +73,8 @@ class GlEngine(ctx: Context) : TextureView.SurfaceTextureListener {
     fun release() { if (closed) return; closed = true; h.removeCallbacksAndMessages(null); h.post { runCatching { pool?.clear() }; runCatching { win?.let { gl?.drop(it) }; gl?.release() }; gl = null; pool = null; win = null; work.shutdown(); th.quitSafely() } }
 
     companion object {
+        /** Kompyuterdagi ekran sinovlarida TextureView ishlamaydi. */
+        var noTexture = false
         /** Shablon ko‘rinishidagi bitta kadr (rasm yoki tayyor tekstura ustida). */
         fun one(g: Gl, tex: Gl.Tex, c: Clip, tpl: Kesma.Tpl, to: Gl.Tex, t: Long): Bitmap {
             val fx = tpl.cfx.firstOrNull { it != "none" && it != "k_invert" && it != "k_blurin" } ?: "none"

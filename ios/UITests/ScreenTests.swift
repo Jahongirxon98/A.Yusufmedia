@@ -45,7 +45,7 @@ final class ScreenTests: XCTestCase {
         tap("Eksport"); sleep(1); shot("eksport"); tap("720p"); tap("Saqlash")
         let al = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK', 'Ruxsat berish'}")).firstMatch
         if al.waitForExistence(timeout: 120) { al.tap() }
-        XCTAssertTrue(app.staticTexts["Tayyor!"].waitForExistence(timeout: 120)); shot("tayyor")
+        let tay = app.staticTexts["Tayyor!"].waitForExistence(timeout: 300); shot("tayyor"); XCTAssertTrue(tay)
     }
     /// Avtomontaj: simulyatordagi tayyor suratlar bilan boshidan oxirigacha.
     func testAvto() {

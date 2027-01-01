@@ -56,8 +56,7 @@ for t in d['templates']:
     T.append(k)
 o['templates'] = T
 MOOD = {'Energiya': 'energy', 'Sirli': 'cinema', 'Elektron': 'energy', 'Bayram': 'wedding', 'Quvnoq': 'family', 'Yozgi': 'travel', 'Epik': 'cinema', 'Lo-fi': 'blog', 'Sharqona': 'travel', 'Ilhom': 'blog', 'Romantik': 'wedding', 'Sokin': 'family', 'Safar': 'travel', 'Retro': 'meme'}
-used = {t['m'] for t in d['templates']}
-o['music'] = [{'id': m['id'], 'title': m['title'], 'by': m['by'], 'mood': MOOD[m['mood']], 'beat': m['beat'], 'off': m['off'], 'dur': m['dur'], 'src': m['src']} for m in d['music'] if m['id'] in used]
+o['music'] = [{'id': m['id'], 'title': m['title'], 'by': m['by'], 'mood': MOOD[m['mood']], 'beat': m['beat'], 'off': m['off'], 'dur': m['dur'], 'src': m['src']} for m in d['music']]
 os.makedirs(out, exist_ok=True)
 json.dump(o, open(f'{out}/kesma.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 bad = json.dumps(T)

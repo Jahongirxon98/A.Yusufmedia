@@ -51,7 +51,8 @@ object GlExport {
                 coroutineContext.ensureActive(); val t = i * 1_000_000L / fps; val s = Scene.at(p, t, W, H)!!; val items = listOfNotNull(s.a, s.b); val need = items.map { it.clip.id }.toSet()
                 for (l in items) { val m = Scene.src(l.clip, false); if (m.photo) { l.l.tex = po.photo(m, l.mip) ?: error("rasm"); continue }; val us = l.srcUs; var d = po.find(l.clip.id)
                     if (d == null) { d = po.take(l.clip.id, m, need) ?: error("dekoder yetmadi"); d.open(); if (d.shown < 0 || d.shown > us || us - d.shown > 1_200_000) d.seek(us) }
-                    if (!d.to(us, 5000) && d.shown < 0) { var ok = false; for (k in 0..1) { if (ok) break; d.reset(k == 1); d.seek(us); ok = d.to(us, 6000) || d.shown >= 0; if (ok && k == 1) po.soft = true }; if (!ok) error("kadr o‘qilmadi") }
+                    // Dekoder jim qolsa (kadr bermasa yoki orqada qolsa) qaytadan ochiladi: qotib qolgan tasvir yozilmaydi
+                    if (!d.to(us, 2500) && (d.shown < 0 || us - d.shown > 200_000)) { Log.w("AYusuf", "dekoder jim: kadr $i kerak=$us ${d.state()}"); var ok = false; for (k in 0..1) { if (ok) break; d.reset(k == 1); d.seek(us); ok = d.to(us, 6000) && d.shown >= 0; if (ok && k == 1) po.soft = true }; if (!ok) error("kadr o‘qilmadi") }
                     if (l.mip || d.tex.mip) g.mip(d.tex, l.mip); l.l.tex = d.tex }
                 g.draw(s.frame, ov?.draw(t), 0, W, H); EGLExt.eglPresentationTimeANDROID(g.dpy, sf, i * 1_000_000_000L / fps); drain(0); if (!g.swap()) error("swap")
                 if (i % 5 == 0) onP((i + 1f) / n)

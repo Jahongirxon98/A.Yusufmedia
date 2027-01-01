@@ -81,6 +81,21 @@ class UiTest {
         wait("eksport") { has("Tayyor!") || has("Eksport tugamadi") || has("galereyaga yozilmadi") }; shot("32_natija"); assertFalse(has("Eksport tugamadi"))
     }
 
+    /** Yangi shablon menyusi: bir nechta tanlash, tahrirda almashtirish, yozuvni o‘zgartirish va o‘chirish. */
+    @Test fun shablon() {
+        GlEngine.noTexture = true
+        val c = r.activity; val pid = newId(); val clips = List(3) { i -> Store.photoClip(Sample.file(c, i), "foto$i", 3 * US) }; var pr: Project? = null
+        r.setContent { AppTheme { var rs by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<Recipe>?>(null) }; var p by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Project?>(null) }; var l by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(clips) }
+            val x = p; val q = rs; if (x != null) EditorScreen(x, {}, { pr = it }) else if (q != null) TrayScreen(Mode.Tpl(q), pid, l, { l = it }, {}, { p = it }, {}) else TemplatesTab { rs = it } } }
+        go(3000); shot("50_shablonlar"); assertFalse(has("PRO")); assertFalse(has("Ishlatish")); tap("Bir nechta tanlash"); tap("Zarba"); tap("Glitch"); shot("51_bir_nechta"); assertTrue(has("2 ta shablon tanlandi")); tap("Davom etish"); go(800); shot("52_tanlash"); assertTrue(has("2 ta shablon"))
+        tap("Yig‘ish"); wait("tahrir") { has("Eksport") }; go(1500); shot("53_tahrir"); tool("Shablon"); go(1500); shot("54_panel"); assertTrue(has("Yozuv yoniq"))
+        tap("Bir nechta"); wait("bitta") { !has("Shablon qo‘yilmoqda") && !has("Eng yaxshi") }; go(800); tap("Yozuvni almashtirish"); go(); shot("55_yozuvlar")
+        r.onAllNodes(hasSetTextAction()).onFirst().performTextReplacement("MENING ROLIGIM"); go(); tapD("Tasdiqlash"); tool("Shablon"); go(800); tap("Glitch"); wait("glitch") { !has("Shablon qo‘yilmoqda") }; go(1000); shot("56_glitch"); tapD("Tasdiqlash")
+        tap("Eksport"); go(500); assertEquals(listOf("MENING ROLIGIM"), pr!!.layers.filter { it.kind == LayerKind.TEXT }.map { it.text }); assertEquals(listOf("k_glitch"), Kesma.Pick.of(pr!!.recipe)!!.ids)
+        tool("Shablon"); tap("Yozuv yoniq"); wait("ochdi") { has("Yozuv o‘chiq") && !has("Shablon qo‘yilmoqda") }; go(500); tapD("Tasdiqlash"); tap("Eksport"); go(300); assertTrue(pr!!.layers.none { it.kind == LayerKind.TEXT })
+        tool("Bezak"); shot("57_bezak"); tap("Qor"); go(); shot("58_qor"); tap("Eksport"); go(300); assertTrue(pr!!.layers.any { it.kind == LayerKind.BEZAK && it.text == "snow" && !it.auto })
+    }
+
     @Test fun avto() {
         val c = r.activity; val pid = newId()
         val clips = List(5) { i -> Store.photoClip(Sample.file(c, i), "foto$i", 3 * US) }

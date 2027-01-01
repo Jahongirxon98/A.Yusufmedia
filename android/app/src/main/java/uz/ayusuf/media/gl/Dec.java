@@ -47,6 +47,7 @@ public final class Dec {
   void close(boolean all) { if (mc != null) { try { mc.stop(); } catch (Exception ignored) {} mc.release(); mc = null; } if (ex != null) { ex.release(); ex = null; } held = -1; shown = -1; inEnd = outEnd = alive = false; fed = got = 0; }
   /** Starts the codec again from scratch; some phones' decoders stop answering after a jump. */
   public synchronized void reset(boolean software) throws Exception { Log.w("AYusuf", "decoder reset soft=" + software + " held=" + held + " in=" + inEnd + " out=" + outEnd + " shown=" + shown + " fed=" + fed + " got=" + got); close(false); soft = software; open(); }
+  public String state() { return "soft=" + soft + " nomi=" + (mc == null ? "-" : mc.getName()) + " held=" + held + " in=" + inEnd + " out=" + outEnd + " shown=" + shown + " fed=" + fed + " got=" + got + " gap=" + gap; }
   int fed, got; long lastPts, gap = Long.MAX_VALUE;
   void feed() {
     while (!inEnd) { int i = mc.dequeueInputBuffer(0); if (i < 0) return; ByteBuffer b = mc.getInputBuffer(i); int n = ex.readSampleData(b, 0); if (n < 0) { mc.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inEnd = true; } else { mc.queueInputBuffer(i, 0, n, ex.getSampleTime(), 0); ex.advance(); fed++; } }
