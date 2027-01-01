@@ -126,14 +126,17 @@ class CoreTest {
         nf(Project(name = "b", clips = List(9) { k.copy(id = newId()) }, layers = Looks.blends.mapIndexed { i, b -> l.copy(id = "$i", blend = b.id, startUs = i * 300_000L, endUs = (i + 1) * 300_000L) }))
     }
 
+    /** «k_» effektlar faqat OpenGL’da chiziladi; bu yerda GPU yo‘q, ular SelfTest’da (emulyator) tekshiriladi. */
+    private fun bor(id: String) = !id.startsWith("k_")
+
     @Test fun otishlar() {
         val a = pic("foto2.png").copy(outUs = 2 * US, fill = true); val b = Store.photoClip(Sample.file(ctx, 3), "b", 2 * US).copy(fill = true)
-        for (t in Looks.transitions.drop(1)) { val p = Project(name = "x", clips = listOf(a.copy(transition = t.id, transUs = US), b)); val j = export(p, "ot_${t.id}", ExportOpts(short = 180)); assertEquals(t.id, "90", st(j, "video").getString("nb_read_frames")); frame("ot_${t.id}", 1.3, "ot_${t.id}") }
+        for (t in Looks.transitions.filter { bor(it.id) }.drop(1)) { val p = Project(name = "x", clips = listOf(a.copy(transition = t.id, transUs = US), b)); val j = export(p, "ot_${t.id}", ExportOpts(short = 180)); assertEquals(t.id, "90", st(j, "video").getString("nb_read_frames")); frame("ot_${t.id}", 1.3, "ot_${t.id}") }
     }
 
     @Test fun effektlar() {
         val k = vid("yotiq.mov").copy(outUs = US)
-        val cl = Looks.effects.map { k.copy(id = newId(), effect = it.id) } + Looks.motions.map { k.copy(id = newId(), motion = it.id, fill = true) } + Looks.filters.map { k.copy(id = newId(), filter = it.id, outUs = 400_000) } +
+        val cl = Looks.effects.filter { bor(it.id) }.map { k.copy(id = newId(), effect = it.id) } + Looks.motions.filter { bor(it.id) }.map { k.copy(id = newId(), motion = it.id, fill = true) } + Looks.filters.filter { bor(it.id) }.map { k.copy(id = newId(), filter = it.id, outUs = 400_000) } +
             listOf(k.copy(rotate = 90), k.copy(rotate = 180, flipH = true), k.copy(rotate = 270, flipV = true), k.copy(cropL = .2f, cropR = .7f, cropT = .1f, cropB = .9f), k.copy(zoom = 2.5f, panX = .3f), k.copy(zoom = .5f, panY = -.2f), k.copy(fill = true, zoom = 3f, panX = -.4f), k.copy(speed = .25f, outUs = 300_000), k.copy(speed = 4f, outUs = 4 * US),
                 k.copy(adjust = Adjust(.1f, 1.2f, 1.3f, .5f, .8f, .7f)), k.copy(keys = listOf(Key(0, 0f, 0f, 1f), Key(500_000, .2f, -.1f, 2f), Key(900_000, 0f, 0f, 1f))), vid("burilgan.mp4").copy(outUs = US), vid("hdr.mp4").copy(outUs = US), vid("tovushsiz.mp4").copy(outUs = US)) +
             Looks.voiceFx.map { k.copy(id = newId(), audioFx = it.id, denoise = true) }

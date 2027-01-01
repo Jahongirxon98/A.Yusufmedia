@@ -44,3 +44,11 @@
 - Simulyatorda 9 ta dvigatel sinovi o‘tdi: 15 s = 450 kadr (30 k/s), 24 va 60 k/s, 78 shablon, 24 o‘tish, effektlar, matn, PiP, memlar, teskari, sekin, tezlik egri chizig‘i, kollaj, 10 ovoz effekti, stabilizatsiya (titroq 2.7 marta kam), yo‘qolgan fayl.
 - Ekran sinovlari: bosh sahifa, shablonlar, montaj, rang, kesish, eksport va Foto’ga saqlash, galereyadan avtomontaj, boshqa variant, memlar, musiqa, trendlar, matn, uslub.
 - Tekshirilmagan: haqiqiy iPhone, mikrofon, nutqdan subtitr, odam foni, yuzni yashirish, 4K tezligi, TestFlight.
+
+## 1.0.5 (Android va iOS), 2027-01-01
+- Kesma’dan 121 shablon ko‘chirildi, o‘zimizning 78 tasi qoldi: jami 199. Ritm bo‘yicha sakrash hammasidan olib tashlandi.
+- Bir nechta shablon (12 tagacha), yozuvni o‘chirish/almashtirish, «Bezak» bo‘limi, 3 ustunli menyu (harakatli namuna).
+- Musiqa: 26 + 162 = 188. Kesma treklarining CC0 maqomi Kesma loyihasidagi ro‘yxatga asoslangan, manba sahifalari qayta tekshirilmagan.
+- Android: 23 CoreTest + 5 UiTest o‘tgan. «k_» effektlar FFmpeg sinovida yo‘q (GPU kerak), ular emulyatorda eksport va jonli ko‘rinishda ko‘rilgan. R8 (release) yig‘ilma emulyatorda shablon eksportidan o‘tgan.
+- iOS: 17 yadro sinovi, 10 dvigatel sinovi, 3 ekran sinovi simulyatorda o‘tgan.
+- Tekshirilmagan: haqiqiy telefon/iPhone’dagi tezlik va uzoq roliklar.
