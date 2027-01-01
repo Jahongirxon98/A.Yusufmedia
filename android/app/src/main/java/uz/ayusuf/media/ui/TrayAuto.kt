@@ -43,12 +43,12 @@ private fun Top(title: String, onBack: () -> Unit) = Row(Modifier.fillMaxWidth()
 @Composable
 fun TrayScreen(mode: Mode, pid: String, clips: List<Clip>, setClips: (List<Clip>) -> Unit, onBack: () -> Unit, onNext: (Project) -> Unit, onAuto: () -> Unit) {
     val ctx = LocalContext.current; val scope = rememberCoroutineScope(); val busy = remember { Busy(scope) }; var bad by remember { mutableStateOf(listOf<String>()) }; val cur by rememberUpdatedState(clips); var auto by rememberSaveable { mutableStateOf(clips.isEmpty()) }
-    fun take(u: List<Uri>) = busy.run(tr("Fayllar o‘qilmoqda", "Читаем файлы")) { on -> val b = ArrayList<String>(); u.forEachIndexed { i, x -> on(i.toFloat() / u.size, tr("Fayl ${i + 1}/${u.size}", "Файл ${i + 1}/${u.size}")); try { val c = Store.importVisual(ctx, pid, x); setClips(cur + c); withFrameNanos { } } catch (e: ImportError) { b += e.message!! } }; bad = b }
+    fun take(u: List<Uri>) = busy.run(tr("Fayllar o‘qilmoqda", "Читаем файлы")) { on -> val b = ArrayList<String>(); u.forEachIndexed { i, x -> on(i.toFloat() / u.size, tr("Fayl ${i + 1}/${u.size}", "Файл ${i + 1}/${u.size}")); try { val c = Store.importVisual(ctx, pid, x); if (!c.isPhoto && mode !is Mode.Manual) Analyzer.start(Store.tmp(ctx), c); setClips(cur + c); withFrameNanos { } } catch (e: ImportError) { b += e.message!! } }; bad = b }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(50)) { if (it.isNotEmpty()) take(it) }
     val docs = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) take(it) }
     LaunchedEffect(Unit) { if (auto) { auto = false; pick.launch(VISUAL) } }; BackHandler(!busy.on, onBack)
     fun make(total: Long? = null) { val r = (mode as? Mode.Tpl)?.r; busy.run(tr("Loyiha yig‘ilmoqda", "Собираем проект")) { on ->
-        val p = withContext(Dispatchers.Default) { if (r != null) { val st = LongArray(cur.size) { -1 }
+        val p = withContext(Dispatchers.Default) { if (r != null) { val st = LongArray(cur.size) { -1 }; cur.forEach { if (!it.isPhoto) Analyzer.start(Store.tmp(ctx), it) }
             for ((i, c) in cur.withIndex()) if (!c.isPhoto) { on(i.toFloat() / cur.size, tr("Eng yaxshi joylar tanlanmoqda ${i + 1}/${cur.size}", "Выбираем лучшие места ${i + 1}/${cur.size}")); val f = runCatching { Analyzer.analyze(Store.tmp(ctx), c) }.getOrDefault(emptyList()); st[i] = Analyzer.windows(f, c.srcDurUs, minOf(c.srcDurUs, (total ?: r.durUs) / cur.size + 300_000))[0].first }
             Templates.build(ctx, pid, r.title.s, cur, r, total ?: r.durUs, start = { i, _ -> maxOf(0, st[i]) }) } else Project(id = pid, name = newName(), clips = cur.map { it.copy(id = newId()) }) }
         withContext(Dispatchers.IO) { Store.save(ctx, p); Store.writeCover(ctx, p) }; onNext(p) } }

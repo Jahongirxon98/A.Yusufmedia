@@ -11,7 +11,7 @@ public struct Recipe: Identifiable, Sendable {
         func strs(_ k: String, _ one: String, _ d: String) -> [String] { if let a = j[k] as? [String], !a.isEmpty { return a }; return [j.str(one, d)] }
         func tx(_ j: JSONDict) -> Tx { Tx(j.str("uz"), j.str("ru")) }
         id = j.str("id"); category = j.str("category"); title = tx(j["title"] as? JSONDict ?? [:]); durUs = Us((j.dbl("durationSeconds", 15) * 1e6).rounded()); assets = j.int("suggestedAssets", 5)
-        weights = (j["weights"] as? [NSNumber])?.map(\.doubleValue) ?? [1]; transitions = strs("transitions", "transition", "cut"); transMs = j.int("transitionMs"); colors = strs("colors", "color", "original"); motions = strs("motions", "motion", "none"); effects = j["effects"] as? [String] ?? []
+        weights = (j["weights"] as? [NSNumber])?.map(\.doubleValue) ?? [1]; transitions = strs("transitions", "transition", "cut"); transMs = j.int("transitionMs"); colors = strs("colors", "color", "original"); motions = strs("motions", "motion", "none").map { $0 == "pulse" || $0 == "punch" ? "zoom_in" : $0 }; effects = j["effects"] as? [String] ?? []
         titleStyle = j.str("titleStyle", "bold"); music = j.str("music"); beat = j.bool("beat"); cutSfx = j.str("cutSfx"); pro = j.bool("pro"); cover = (j["cover"] as? NSNumber)?.intValue
         memes = j.list("memes").map { ($0.str("id"), $0.dbl("at")) }
         titles = j["titles"] == nil ? nil : j.list("titles").map { Title(tx: tx($0), at: $0.dbl("at"), len: $0.dbl("len", 2.5), y: $0.dbl("y", 0.5), scale: $0.dbl("scale", 1.4), style: $0.int("style", -1), anim: $0.str("anim", "pop")) }
@@ -97,12 +97,12 @@ public struct Mood: Identifiable, Sendable {
     public let id: String, name: Tx, icon: String, w: [Double], tr: [String], color: String, motion: [String], music: [String], fx: [String]
     public static let all = [
         Mood(id: "kino", name: Tx("Kino", "Кино"), icon: "🎬", w: [2, 3, 4, 3, 3], tr: ["dissolve", "from_black"], color: "cinema", motion: ["zoom_in", "pan", "zoom_out"], music: ["epik", "ufq", "silk", "visol"], fx: []),
-        Mood(id: "quvnoq", name: Tx("Quvnoq", "Весёлый"), icon: "🎉", w: [2, 1, 2, 1, 3], tr: ["slideleft", "circleopen", "zoomin"], color: "vivid", motion: ["pulse", "zoom_in"], music: ["bahor", "oila", "bolalik", "kafe"], fx: []),
+        Mood(id: "quvnoq", name: Tx("Quvnoq", "Весёлый"), icon: "🎉", w: [2, 1, 2, 1, 3], tr: ["slideleft", "circleopen", "zoomin"], color: "vivid", motion: ["zoom_in", "zoom_out"], music: ["bahor", "oila", "bolalik", "kafe"], fx: []),
         Mood(id: "nafis", name: Tx("Nafis", "Нежный"), icon: "🌹", w: [3, 2, 3], tr: ["dissolve", "flash"], color: "warm", motion: ["zoom_in", "zoom_out"], music: ["visol", "oqlibos", "onajon"], fx: []),
-        Mood(id: "energiya", name: Tx("Energiya", "Энергия"), icon: "⚡️", w: [2, 1, 1, 2, 1], tr: ["cut", "flash", "cut", "wiperight"], color: "drama", motion: ["punch", "pulse"], music: ["zarba", "gala", "mashq", "raqs"], fx: []),
+        Mood(id: "energiya", name: Tx("Energiya", "Энергия"), icon: "⚡️", w: [2, 1, 1, 2, 1], tr: ["cut", "flash", "cut", "wiperight"], color: "drama", motion: ["zoom_in", "pan"], music: ["zarba", "gala", "mashq", "raqs"], fx: []),
         Mood(id: "blog", name: Tx("Blog", "Блог"), icon: "📱", w: [2, 2, 1, 2, 3], tr: ["cut", "slideleft", "cut", "slideup"], color: "original", motion: ["none", "zoom_in"], music: ["lofi", "kunim", "qahva"], fx: []),
         Mood(id: "retro", name: Tx("Retro", "Ретро"), icon: "📼", w: [3, 2, 2, 1], tr: ["pixelize", "dissolve"], color: "retro", motion: ["zoom_out"], music: ["neon", "retro", "lofi"], fx: ["vhs", "grain"]),
-        Mood(id: "mem", name: Tx("Mem", "Мем"), icon: "😂", w: [2, 1, 2, 1, 1], tr: ["cut", "zoomin", "cut"], color: "vivid", motion: ["punch", "none", "pulse"], music: ["kulgi", "ayyor", "retro"], fx: []),
+        Mood(id: "mem", name: Tx("Mem", "Мем"), icon: "😂", w: [2, 1, 2, 1, 1], tr: ["cut", "zoomin", "cut"], color: "vivid", motion: ["zoom_in", "none", "zoom_out"], music: ["kulgi", "ayyor", "retro"], fx: []),
     ]
 }
 

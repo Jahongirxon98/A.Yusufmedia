@@ -58,7 +58,7 @@
    "motions": [
     "zoom_in",
     "pan",
-    "punch",
+    "zoom_out",
     "zoom_out"
    ],
    "music": "epik",
@@ -119,7 +119,7 @@
    ],
    "transition": "cut",
    "color": "vivid",
-   "motion": "punch",
+   "motion": "zoom_in",
    "titleStyle": "uppercase",
    "pro": true,
    "transitions": [
@@ -133,9 +133,9 @@
     "drama"
    ],
    "motions": [
-    "punch",
-    "pulse",
-    "punch",
+    "zoom_in",
+    "pan",
+    "zoom_out",
     "zoom_in"
    ],
    "music": "zarba",
@@ -199,7 +199,7 @@
    ],
    "transition": "pixelize",
    "color": "night",
-   "motion": "pulse",
+   "motion": "zoom_in",
    "titleStyle": "uppercase",
    "pro": true,
    "transitions": [
@@ -212,8 +212,8 @@
     "vivid"
    ],
    "motions": [
-    "pulse",
-    "punch"
+    "zoom_in",
+    "pan"
    ],
    "music": "neon",
    "beat": true,
@@ -297,7 +297,7 @@
    ],
    "transition": "cut",
    "color": "noir",
-   "motion": "punch",
+   "motion": "zoom_in",
    "titleStyle": "uppercase",
    "pro": true,
    "transitions": [
@@ -309,7 +309,7 @@
     "original"
    ],
    "motions": [
-    "punch",
+    "zoom_in",
     "zoom_in",
     "pan"
    ],
@@ -437,7 +437,7 @@
    ],
    "transition": "wiperight",
    "color": "drama",
-   "motion": "punch",
+   "motion": "zoom_in",
    "titleStyle": "uppercase",
    "pro": true,
    "transitions": [
@@ -450,7 +450,7 @@
     "drama"
    ],
    "motions": [
-    "punch",
+    "zoom_in",
     "pan"
    ],
    "music": "gala",
@@ -458,7 +458,7 @@
    "effects": [
     "none",
     "none",
-    "shake",
+    "none",
     "none"
    ],
    "transitionMs": 220,
@@ -498,7 +498,7 @@
    ],
    "motions": [
     "zoom_in",
-    "punch"
+    "pan"
    ],
    "music": "ufq",
    "beat": true,
@@ -671,7 +671,7 @@
    ],
    "transition": "cut",
    "color": "sunset",
-   "motion": "punch",
+   "motion": "zoom_in",
    "titleStyle": "box",
    "pro": true,
    "transitions": [
@@ -685,7 +685,7 @@
     "vivid"
    ],
    "motions": [
-    "punch",
+    "zoom_in",
     "pan"
    ],
    "music": "bahor",
@@ -726,7 +726,7 @@
    ],
    "motions": [
     "zoom_in",
-    "punch"
+    "pan"
    ],
    "music": "dasturxon",
    "beat": true,
@@ -820,7 +820,7 @@
    ],
    "motions": [
     "none",
-    "punch"
+    "pan"
    ],
    "music": "yangi",
    "beat": true,
@@ -866,7 +866,7 @@
    ],
    "transition": "circleopen",
    "color": "pastel",
-   "motion": "pulse",
+   "motion": "zoom_in",
    "titleStyle": "bold",
    "pro": true,
    "transitions": [
@@ -878,7 +878,7 @@
     "pastel"
    ],
    "motions": [
-    "pulse",
+    "zoom_in",
     "zoom_in"
    ],
    "music": "bolalik",
@@ -909,7 +909,7 @@
    ],
    "transition": "cut",
    "color": "drama",
-   "motion": "punch",
+   "motion": "zoom_in",
    "titleStyle": "uppercase",
    "pro": true,
    "transitions": [
@@ -922,13 +922,13 @@
     "noir"
    ],
    "motions": [
-    "punch"
+    "zoom_in"
    ],
    "music": "mashq",
    "beat": true,
    "effects": [
     "none",
-    "shake"
+    "none"
    ],
    "cutSfx": "hit",
    "transitionMs": 180
@@ -950,7 +950,7 @@
    ],
    "transition": "wipeleft",
    "color": "vivid",
-   "motion": "punch",
+   "motion": "zoom_in",
    "titleStyle": "uppercase",
    "pro": true,
    "transitions": [
@@ -962,7 +962,7 @@
     "vivid"
    ],
    "motions": [
-    "punch",
+    "zoom_in",
     "pan"
    ],
    "music": "gala",
@@ -1180,7 +1180,7 @@
    ],
    "motions": [
     "none",
-    "punch"
+    "pan"
    ],
    "music": "ayyor",
    "beat": false,
@@ -1237,7 +1237,7 @@
    "motions": [
     "none",
     "none",
-    "punch"
+    "zoom_out"
    ],
    "music": "kulgi",
    "beat": false,
@@ -1287,7 +1287,7 @@
    ],
    "motions": [
     "zoom_in",
-    "punch"
+    "pan"
    ],
    "music": "kulgi",
    "beat": false,
@@ -1351,7 +1351,7 @@
    "motions": [
     "none",
     "zoom_in",
-    "punch"
+    "zoom_out"
    ],
    "music": "ayyor",
    "beat": false,
@@ -1410,8 +1410,8 @@
    ],
    "motions": [
     "none",
-    "pulse",
-    "pulse",
+    "pan",
+    "zoom_out",
     "zoom_in"
    ],
    "music": "retro",
@@ -1466,7 +1466,7 @@
    ],
    "transition": "cut",
    "color": "vivid",
-   "motion": "punch",
+   "motion": "zoom_in",
    "titleStyle": "uppercase",
    "pro": true,
    "transitions": [
@@ -1476,7 +1476,7 @@
     "vivid"
    ],
    "motions": [
-    "punch",
+    "zoom_in",
     "none"
    ],
    "music": "kulgi",
@@ -1591,7 +1591,7 @@
    ],
    "motions": [
     "none",
-    "punch",
+    "pan",
     "zoom_in"
    ],
    "music": "sir",

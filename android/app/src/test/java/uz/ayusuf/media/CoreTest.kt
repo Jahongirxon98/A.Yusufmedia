@@ -89,6 +89,9 @@ class CoreTest {
         assertEquals(15 * US, AutoMontage.replace(p, 0, vid("yotiq.mov")).totalUs)
     }
 
+    /** Tahlil butun videoni ochmaydi: 4K 60 kadrli klip ham tez tugaydi. */
+    @Test fun tahlilTez() { val f = File("/tmp/sp/k.mp4"); org.junit.Assume.assumeTrue(f.exists()); val t0 = System.nanoTime(); val r = runBlocking { Sampler.soft(tmp, f.path, 20 * US) }; val ms = (System.nanoTime() - t0) / 1_000_000; println("4K tahlil: $ms ms, ${r.size} nuqta"); assertTrue("$ms", ms < 9000 && r.size >= 3); assertTrue(r.all { it.b != null && it.t2 - it.t in 100_000..260_000 }) }
+    @Test fun nuqtalar() { for (d in listOf(500_000L, 3 * US, 10 * US, 24 * US, 600 * US)) { val p = Sampler.points(d); assertEquals(p.size, p.toSet().size); assertTrue(p.all { it in 0 until d }); assertEquals((d / 1_500_000).toInt().coerceIn(3, 16), p.size) }; assertEquals(listOf(0L to 0f), Analyzer.windows(listOf(Analyzer.Frame(9 * US, 1f, 1f, 0f, IntArray(64))), US, US)) }
     @Test fun tahlilQorongi() { val c = vid("qorongi.mp4"); val f = runBlocking { Analyzer.analyze(tmp, c) }; val w = Analyzer.windows(f, c.srcDurUs, 2 * US); assertTrue("${w[0]}", w[0].first >= 1_700_000) }
 
     @Test fun pipVaqti() {

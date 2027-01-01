@@ -239,12 +239,12 @@ public struct Quick: Identifiable, Sendable {
         Quick("kino", "Kino", "Кино", 0xFF134E66, 0xFF111827, "cine", "bars", "none", ["fadeblack"], 900, [], 9, "Kino", "Кино"),
         Quick("vlog", "Vlog", "Влог", 0xFFF59E0B, 0xFFEF4444, "warm", "none", "none", ["slideleft", "slideright"], 400, ["✨"], 0, "Mening kunim", "Мой день"),
         Quick("retro", "Retro", "Ретро", 0xFFD97706, 0xFF7C3AED, "retro", "vhs", "none", ["pixelize"], 600, ["📼"], 4, "Retro", "Ретро"),
-        Quick("dinamik", "Dinamik", "Динамика", 0xFF22D3EE, 0xFF8B5CF6, "vivid", "none", "punch", ["zoomin", "wiperight"], 300, ["⚡"], 6, "Boshladik!", "Поехали!"),
+        Quick("dinamik", "Dinamik", "Динамика", 0xFF22D3EE, 0xFF8B5CF6, "vivid", "none", "zoom_in", ["zoomin", "wiperight"], 300, ["⚡"], 6, "Boshladik!", "Поехали!"),
         Quick("sevgi", "Sevgi", "Любовь", 0xFFEC4899, 0xFFFBCFE8, "pink", "glow", "none", ["dissolve"], 1000, ["❤️", "💕"], 8, "Seni sevaman", "Люблю тебя"),
         Quick("toy", "To‘y", "Свадьба", 0xFFEAB308, 0xFFFFFBEB, "gold", "glow", "zoom_in", ["fadewhite"], 1000, ["💍", "🌹"], 14, "Baxtli kun", "Счастливый день"),
-        Quick("sport", "Sport", "Спорт", 0xFFDC2626, 0xFF111827, "drama", "none", "punch", ["wipeleft"], 300, ["🔥"], 12, "G‘alaba!", "Победа!"),
+        Quick("sport", "Sport", "Спорт", 0xFFDC2626, 0xFF111827, "drama", "none", "zoom_in", ["wipeleft"], 300, ["🔥"], 12, "G‘alaba!", "Победа!"),
         Quick("xotira", "Xotiralar", "Воспоминания", 0xFF6B7280, 0xFF1F2937, "mono", "grain", "zoom_out", ["fade"], 1200, [], 8, "Xotiralar…", "Воспоминания…"),
-        Quick("tugilgan", "Tug‘ilgan kun", "День рождения", 0xFF8B5CF6, 0xFFFACC15, "vivid", "none", "pulse", ["circleopen", "slideup"], 500, ["🎂", "🎉", "🎈"], 7, "Tug‘ilgan kuning bilan!", "С днём рождения!"),
+        Quick("tugilgan", "Tug‘ilgan kun", "День рождения", 0xFF8B5CF6, 0xFFFACC15, "vivid", "none", "zoom_in", ["circleopen", "slideup"], 500, ["🎂", "🎉", "🎈"], 7, "Tug‘ilgan kuning bilan!", "С днём рождения!"),
     ]
     public func apply(_ p: Project, russian: Bool) -> Project {
         guard !p.clips.isEmpty else { return p }

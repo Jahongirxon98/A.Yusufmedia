@@ -21,7 +21,8 @@ class Recipe(val json: JSONObject) {
     val transitions = json.strs("transitions").ifEmpty { listOf(json.optString("transition", "cut")) }
     val transMs = json.optLong("transitionMs", 0)
     val colors = json.strs("colors").ifEmpty { listOf(json.optString("color", "original")) }
-    val motions = json.strs("motions").ifEmpty { listOf(json.optString("motion", "none")) }
+    /** Shablonlarda tasvir urishga qarab sakramaydi: puls va zarb o‘rniga mayin yaqinlashish. */
+    val motions = json.strs("motions").ifEmpty { listOf(json.optString("motion", "none")) }.map { if (it == "pulse" || it == "punch") "zoom_in" else it }
     val effects = json.strs("effects")
     val titleStyle: String = json.optString("titleStyle", "bold")
     val music: String = json.optString("music", "")
@@ -126,12 +127,12 @@ object Templates {
         Quick("kino", "Kino", "Кино", 0xFF134E66, 0xFF111827, "cine", "bars", "none", listOf("fadeblack"), 900, emptyList(), 9, "Kino", "Кино"),
         Quick("vlog", "Vlog", "Влог", 0xFFF59E0B, 0xFFEF4444, "warm", "none", "none", listOf("slideleft", "slideright"), 400, listOf("✨"), 0, "Mening kunim", "Мой день"),
         Quick("retro", "Retro", "Ретро", 0xFFD97706, 0xFF7C3AED, "retro", "vhs", "none", listOf("pixelize"), 600, listOf("📼"), 4, "Retro", "Ретро"),
-        Quick("dinamik", "Dinamik", "Динамика", 0xFF22D3EE, 0xFF8B5CF6, "vivid", "none", "punch", listOf("zoomin", "wiperight"), 300, listOf("⚡"), 6, "Boshladik!", "Поехали!"),
+        Quick("dinamik", "Dinamik", "Динамика", 0xFF22D3EE, 0xFF8B5CF6, "vivid", "none", "zoom_in", listOf("zoomin", "wiperight"), 300, listOf("⚡"), 6, "Boshladik!", "Поехали!"),
         Quick("sevgi", "Sevgi", "Любовь", 0xFFEC4899, 0xFFFBCFE8, "pink", "glow", "none", listOf("dissolve"), 1000, listOf("❤️", "💕"), 8, "Seni sevaman", "Люблю тебя"),
         Quick("toy", "To‘y", "Свадьба", 0xFFEAB308, 0xFFFFFBEB, "gold", "glow", "zoom_in", listOf("fadewhite"), 1000, listOf("💍", "🌹"), 14, "Baxtli kun", "Счастливый день"),
-        Quick("sport", "Sport", "Спорт", 0xFFDC2626, 0xFF111827, "drama", "none", "punch", listOf("wipeleft"), 300, listOf("🔥"), 12, "G‘alaba!", "Победа!"),
+        Quick("sport", "Sport", "Спорт", 0xFFDC2626, 0xFF111827, "drama", "none", "zoom_in", listOf("wipeleft"), 300, listOf("🔥"), 12, "G‘alaba!", "Победа!"),
         Quick("xotira", "Xotiralar", "Воспоминания", 0xFF6B7280, 0xFF1F2937, "mono", "grain", "zoom_out", listOf("fade"), 1200, emptyList(), 8, "Xotiralar…", "Воспоминания…"),
-        Quick("tugilgan", "Tug‘ilgan kun", "День рождения", 0xFF8B5CF6, 0xFFFACC15, "vivid", "none", "pulse", listOf("circleopen", "slideup"), 500, listOf("🎂", "🎉", "🎈"), 7, "Tug‘ilgan kuning bilan!", "С днём рождения!"),
+        Quick("tugilgan", "Tug‘ilgan kun", "День рождения", 0xFF8B5CF6, 0xFFFACC15, "vivid", "none", "zoom_in", listOf("circleopen", "slideup"), 500, listOf("🎂", "🎉", "🎈"), 7, "Tug‘ilgan kuning bilan!", "С днём рождения!"),
     )
     fun apply(p: Project, q: Quick): Project {
         if (p.clips.isEmpty()) return p

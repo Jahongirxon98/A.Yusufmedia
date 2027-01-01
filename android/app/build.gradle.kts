@@ -18,8 +18,8 @@ android {
         applicationId = "uz.ayusuf.media"
         minSdk = 29
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
         ndk { abiFilters += (abi?.split(",") ?: listOf("arm64-v8a", "armeabi-v7a")) }
     }
     signingConfigs {
