@@ -377,6 +377,22 @@ actor Analyzer {
         jobs[u.path] = j
         return await j.value
     }
+    private var metas: [String: FrameScore.Meta] = [:]
+    /// Kadrlarni ochmasdan, fayl jadvalidan: kadr tezligi va yozuv uzilgan joylar.
+    func meta(_ u: URL) async -> FrameScore.Meta {
+        if let m = metas[u.path] { return m }
+        var m = FrameScore.Meta(fps: 30)
+        if let t = try? await AVURLAsset(url: u).loadTracks(withMediaType: .video).first {
+            if let f = try? await t.load(.nominalFrameRate), f > 1 { m.fps = Double(f) }
+            if let c = t.makeSampleCursorAtFirstSampleInDecodeOrder() {
+                var s: [Us] = [], n = 0
+                repeat { if c.currentSampleSyncInfo.sampleIsFullSync.boolValue { s.append(c.presentationTimeStamp.us) }; n += 1 } while n < 20_000 && c.stepInDecodeOrder(byCount: 1) == 1
+                m.cuts = FrameScore.breaks(s)
+            }
+        }
+        metas[u.path] = m
+        return m
+    }
     private static func work(_ u: URL, _ dur: Us) async -> [FrameScore] {
         let g = AVAssetImageGenerator(asset: AVURLAsset(url: u))
         g.appliesPreferredTrackTransform = true

@@ -27,6 +27,23 @@ object Sampler {
         return o.map { max(0L, (durUs * (it + .5) / n).toLong() - GAP / 2) }
     }
 
+    /**
+     * Kadrlarni ochmasdan, faqat fayl jadvalidan: kadr tezligi va tayanch kadrlar oralig‘i.
+     * Telefon tayanch kadrni teng oraliqda yozadi; oraliq birdan qisqarsa, o‘sha yerda yozuv to‘xtab davom etgan yoki sahna kesilgan.
+     */
+    fun meta(path: String): Analyzer.Meta {
+        val ex = MediaExtractor()
+        try {
+            ex.setDataSource(path); val k = (0 until ex.trackCount).first { ex.getTrackFormat(it).getString(MediaFormat.KEY_MIME)!!.startsWith("video/") }; ex.selectTrack(k); val f = ex.getTrackFormat(k)
+            var fps = runCatching { f.getInteger(MediaFormat.KEY_FRAME_RATE).toFloat() }.getOrElse { runCatching { f.getFloat(MediaFormat.KEY_FRAME_RATE) }.getOrDefault(0f) }
+            if (fps < 1f) { ex.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC); val t = ArrayList<Long>(); while (t.size < 40 && ex.sampleTime >= 0) { t += ex.sampleTime; if (!ex.advance()) break }; fps = if (t.size > 4) (t.size - 1) * 1e6f / max(1L, t.max() - t.min()) else 30f }
+            val s = ArrayList<Long>(); val end = System.nanoTime() + 400_000_000; ex.seekTo(0, MediaExtractor.SEEK_TO_NEXT_SYNC)
+            while (ex.sampleTime >= 0 && s.size < 600 && System.nanoTime() < end) { val t = ex.sampleTime; if (s.isNotEmpty() && t <= s.last()) break; s += t; ex.seekTo(t + 1000, MediaExtractor.SEEK_TO_NEXT_SYNC) }
+            return Analyzer.Meta(breaks(s), fps)
+        } finally { ex.release() }
+    }
+    fun breaks(s: List<Long>): List<Long> { if (s.size < 4) return emptyList(); val d = s.zipWithNext { a, b -> b - a }; val m = d.sorted()[d.size / 2]; return d.indices.filter { d[it] < m * .8 }.map { s[it + 1] } }
+
     /** Telefonning o‘z video dekoderi. Ishlamasa xato beradi, chaqiruvchi [soft] ga o‘tadi. */
     fun hard(path: String, durUs: Long, budgetMs: Long = 2500, codec: String? = null, waitMs: Long = 900): List<Pair2> {
         val ex = MediaExtractor(); var mc: MediaCodec? = null; val end = System.nanoTime() + budgetMs * 1_000_000

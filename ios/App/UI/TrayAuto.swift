@@ -227,14 +227,15 @@ struct AutoScreen: View {
         busy.run(tr("Rolik yig‘ilmoqda", "Собираем ролик")) { on in
             var a: AudioTrack? = none ? nil : music ?? Library.shared.track(m.music[sd % m.music.count]).map { Library.shared.audio($0) }
             if let x = a, x.beats.isEmpty { on(0.02, tr("Ritm aniqlanmoqda", "Определяем ритм")); a!.beats = Beats.detect((try? await PCM.read(Media.url(pid, x.path), rate: 11025)) ?? []) }
-            var sc: [String: [FrameScore]] = [:]
+            var sc: [String: [FrameScore]] = [:], mt: [String: FrameScore.Meta] = [:]
             for (i, c) in clips.enumerated() where !c.isPhoto {
                 try Task.checkCancellation()
                 on(0.05 + 0.9 * Double(i) / Double(clips.count), tr("Lavhalar tanlanmoqda \(i + 1)/\(clips.count)", "Выбираем сцены \(i + 1)/\(clips.count)"))
                 sc[c.path] = await Analyzer.shared.scores(Media.url(pid, c.path), c.srcDurUs)
+                mt[c.path] = await Analyzer.shared.meta(Media.url(pid, c.path))
             }
             do {
-                var x = try Auto.build(clips, mood: m, total: tot, beats: a.map { Beats.timeline($0) } ?? [], hasMusic: a != nil, scores: sc, seed: sd, previous: prev, name: name)
+                var x = try Auto.build(clips, mood: m, total: tot, beats: a.map { Beats.timeline($0) } ?? [], hasMusic: a != nil, scores: sc, meta: mt, seed: sd, previous: prev, name: name)
                 x.id = pid
                 let end = x.totalUs
                 if var b = a { b.id = newId(); b.startUs = 0; b.outUs = min(b.srcDurUs, b.inUs + end); b.fadeOutUs = min(1_200_000, end / 5); x.audios = [b] }

@@ -75,8 +75,7 @@ class Exporter(private val p: Project, private val o: ExportOpts, private val di
             if (c.hdr) {
                 // HDR hisobi og‘ir: avval kerakli o‘lchamgacha kichraytiramiz
                 val z = max(1f, if (c.keys.isEmpty()) c.zoom else c.keys.maxOf { it.s }) / min(c.cropW, c.cropH); val q = base * z * 1.2 / min(c.width, c.height)
-                if (q < .95) pre += "scale=${even(c.width * q)}:${even(c.height * q)}"
-                pre += HDR
+                pre += if (q < .95) hdr(even(c.width * q), even(c.height * q)) else HDR
             }
             // Rasm bir marta tayyorlanadi, keyin xotiradagi kadr takrorlanadi: har kadrda qayta ochilmaydi
             val rep = "loop=loop=-1:size=1:start=0,setpts=N/($fps*TB),fps=$fps,trim=end_frame=$u1"; val moving = c.keys.size > 1
@@ -363,11 +362,20 @@ class Exporter(private val p: Project, private val o: ExportOpts, private val di
 
     companion object {
         private val FADES = setOf("fade", "slideup", "slideright", "slidedown", "slideleft")
-        const val HDR = "zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
+/** HDR ranglarni oddiy ekranga moslaydi. Rang matritsasi ochiq beriladi: kichraytirish filtri uni yo‘qotib qo‘yadi, ba’zi videolarda esa umuman yozilmagan. */
+        const val HDR = "setparams=color_primaries=bt2020:colorspace=bt2020nc,zscale=t=linear:npl=203:min=bt2020nc:pin=bt2020,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
+        /** [w] berilsa, avval kichraytiriladi: HDR hisobi og‘ir. */
+        fun hdr(w: Any = 0, h: Any = 0) = if (w == 0) HDR else "setparams=color_primaries=bt2020:colorspace=bt2020nc,scale=$w:$h:out_color_matrix=bt2020,$HDR"
         fun hex(c: Int) = "0x%06X".format(c and 0xFFFFFF)
 
         /** To‘liq eksport: natija [out] fayliga yoziladi, bekor qilinsa chala fayl o‘chiriladi. */
-        suspend fun export(p: Project, o: ExportOpts, tmp: File, out: File, onP: (Float) -> Unit) {
+        suspend fun export(p: Project, o: ExportOpts, tmp: File, out: File, onP: (Float) -> Unit) = try { once(p, o, tmp, out, onP) } catch (e: FfError) {
+            // Rang moslash biror videoga to‘g‘ri kelmasa, eksport to‘xtab qolmaydi: o‘sha videolar moslashsiz yoziladi
+            if (p.clips.none { it.hdr } || !listOf("zscale", "tonemap", "colorspace").any { it in e.log }) throw e
+            out.delete(); once(p.copy(clips = p.clips.map { it.copy(hdr = false) }), o, tmp, out, onP)
+        }
+
+        private suspend fun once(p: Project, o: ExportOpts, tmp: File, out: File, onP: (Float) -> Unit) {
             val miss = p.files().filter { !File(it).exists() }.toSet()
             val bad = (p.clips.filter { it.path in miss }.map { it.name } + p.layers.filter { it.path in miss }.map { it.path.substringAfterLast('/') } + p.audios.filter { it.path in miss }.map { it.name })
             if (bad.isNotEmpty()) throw FfError(tr("Fayl topilmadi: ", "Файл не найден: ") + bad.joinToString(", ") + tr(". Uni qayta bog‘lang.", ". Привяжите его заново."))

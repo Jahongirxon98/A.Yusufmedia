@@ -127,13 +127,40 @@ public struct FrameScore: Sendable {
             if x.diff > 22 { s -= min(1, (x.diff - 22) / 25) * 0.8 } else { s += x.diff / 22 * 0.15 }; r.score = s; return r }
     }
     static func distance(_ a: [Int], _ b: [Int]) -> Double { let ma = Double(a.reduce(0, +)) / 64, mb = Double(b.reduce(0, +)) / 64; return zip(a, b).reduce(0.0) { $0 + abs((Double($1.0) - ma) - (Double($1.1) - mb)) } / 64 }
+    /// Faylning kadr tezligi va yozuv to‘xtab qayta boshlangan joylari.
+    public struct Meta: Sendable { public var cuts: [Us], fps: Double; public init(cuts: [Us] = [], fps: Double = 60) { self.cuts = cuts; self.fps = fps } }
+    /// Tayanch kadrlar teng oraliqda yoziladi; oraliq birdan qisqarsa, o‘sha yerda yozuv uzilgan.
+    public static func breaks(_ s: [Us]) -> [Us] { guard s.count > 3 else { return [] }; let d = zip(s.dropFirst(), s).map { $0 - $1 }, m = Double(d.sorted()[d.count / 2]); return d.indices.filter { Double(d[$0]) < m * 0.8 }.map { s[$0 + 1] } }
+    /// Shundan kichik farq — o‘sha sahnaning o‘zi: ular orasidan kesilsa, video sakragandek ko‘rinadi.
+    static let far = 45.0
+    /// Boshida va oxirida telefon ko‘tariladi yoki tushiriladi: bu joylar olinmaydi.
+    static func usable(_ d: Us) -> (Us, Us) { d > 5 * second ? (300_000, d - 700_000) : (0, max(0, d - 40_000)) }
+    static func near(_ f: [FrameScore], _ t: Us) -> FrameScore? { f.min { abs($0.t - t) < abs($1.t - t) } }
+    /// O‘rtacha ball, eng yomon kadr, ichidagi uzilish va chetidagi keskin burilish.
+    static func score(_ f: [FrameScore], _ cuts: [Us], _ a: Us, _ l: Us) -> Double {
+        let x = f.filter { $0.t >= a - 250_000 && $0.t <= a + l + 150_000 }; var s = near(f, a + l / 2)?.score ?? 0.5
+        if !x.isEmpty { s = x.map(\.score).reduce(0, +) / Double(x.count) * 0.6 + x.map(\.score).min()! * 0.4 }
+        s -= Double(cuts.filter { $0 > a + 60_000 && $0 < a + l - 60_000 }.count) * 0.6
+        return x.contains { ($0.t < a + 500_000 || $0.t > a + l - 900_000) && $0.diff > 16 } ? s - 0.25 : s
+    }
+    struct Zone { let a: Us; var b: Us, n = 1 }
+    /// Videoni m qismga bo‘ladi; qo‘shni qismlarning eng yaxshi joylari o‘xshash bo‘lsa, ular birlashtiriladi.
+    static func scenes(_ f: [FrameScore], _ cuts: [Us], _ lo: Us, _ hi: Us, _ m: Int, _ len: Us) -> [Zone] {
+        guard m > 1, f.count > 3 else { return [Zone(a: lo, b: hi, n: max(1, m))] }; var o: [Zone] = [], prev: [Int]?; let w = hi - lo
+        for j in 0..<m {
+            let a = lo + w * Us(j) / Us(m), b = lo + w * Us(j + 1) / Us(m), l = min(len, b - a), st = max(100_000, (b - a - l) / 8 + 1); var best = a, v = -99.0, t = a
+            while t <= b - l { let q = score(f, cuts, t, l); if q > v { v = q; best = t }; t += st }
+            let g = near(f, best + l / 2)!.sig; if let p = prev, distance(p, g) < far { o[o.count - 1].b = b; o[o.count - 1].n += 1 } else { o.append(Zone(a: a, b: b)) }; prev = g
+        }
+        return o
+    }
     /// Eng yaxshi uzluksiz joylar, balidan kamayish tartibida.
-    public static func windows(_ f: [FrameScore], dur: Us, len: Us, used: [[Int]] = []) -> [(start: Us, score: Double)] {
+    public static func windows(_ f: [FrameScore], dur: Us, len: Us, used: [[Int]] = [], cuts: [Us] = []) -> [(start: Us, score: Double)] {
         let last = max(0, dur - len); if f.isEmpty { return [(last / 2, 0)] }
         var all: [(start: Us, score: Double)] = [], t: Us = 0; let step = max(100_000, min(500_000, last / 40 + 1))
         while true {
             let x = f.filter { $0.t >= t - 60_000 && $0.t < t + len }
-            if !x.isEmpty { var s = x.map(\.score).reduce(0, +) / Double(x.count) * 0.7 + x.map(\.score).min()! * 0.3; if used.contains(where: { distance($0, x[x.count / 2].sig) < 7 }) { s -= 0.6 }; all.append((t, s)) }
+            if !x.isEmpty { var s = score(f, cuts, t, len); if used.contains(where: { distance($0, x[x.count / 2].sig) < 7 }) { s -= 0.6 }; all.append((t, s)) }
             if t >= last { break }; t = min(last, t + step)
         }
         var o: [(start: Us, score: Double)] = []; for w in all.sorted(by: { $0.score > $1.score }) where !o.contains(where: { abs($0.start - w.start) < Us(Double(len) * 0.6) }) { o.append(w) }
@@ -143,15 +170,17 @@ public struct FrameScore: Sendable {
 
 public enum Auto {
     public static let lengths = [7, 15, 30, 60]
-    public static func expand(_ src: [Clip], _ total: Us) -> [Clip] {
+    /// Bitta fayldan bir nechta lavha faqat sahnalari rostdan har xil bo‘lsa olinadi: bir sahnaning ichidan kesilmaydi.
+    static func expand(_ src: [Clip], _ total: Us, _ scores: [String: [FrameScore]] = [:], _ meta: [String: FrameScore.Meta] = [:]) -> [Clip] {
         let each = total / Us(src.count), k = each <= 5 * second ? 1 : Int((Double(each) / 4.5e6).rounded(.up))
-        return src.flatMap { c -> [Clip] in let m = c.isPhoto ? 1 : min(k, max(1, Int(c.srcDurUs / (2 * second)))); if m == 1 { return [c] }
-            return (0..<m).map { j in var x = c; x.id = newId(); x.inUs = c.srcDurUs * Us(j) / Us(m); x.outUs = c.srcDurUs * Us(j + 1) / Us(m); return x } }
+        return src.flatMap { c -> [Clip] in let m = c.isPhoto ? 1 : min(k, max(1, Int(c.srcDurUs / (3 * second)))); if m == 1 { return [c] }
+            let z = FrameScore.scenes(scores[c.path] ?? [], meta[c.path]?.cuts ?? [], 0, c.srcDurUs, m, each / Us(m)); if z.count == 1 { return [c] }
+            return z.map { var x = c; x.id = newId(); x.inUs = $0.a; x.outUs = $0.b; return x } }
     }
     /// scores — fayl yo‘li bo‘yicha tahlil natijasi. prev berilsa, qulflangan lavhalar o‘zgarmaydi.
-    public static func build(_ src: [Clip], mood m: Mood, total: Us, beats: [Us], hasMusic: Bool, scores: [String: [FrameScore]], seed: Int = 0, previous prev: Project? = nil, name: String) throws -> Project {
+    public static func build(_ src: [Clip], mood m: Mood, total: Us, beats: [Us], hasMusic: Bool, scores: [String: [FrameScore]], meta: [String: FrameScore.Meta] = [:], seed: Int = 0, previous prev: Project? = nil, name: String) throws -> Project {
         func rot<T>(_ l: [T], _ i: Int) -> T { l[(i + seed) % l.count] }
-        let part = expand(src, total), multi = part.count > src.count; func piece(_ c: Clip) -> Bool { multi && c.outUs - c.inUs < c.srcDurUs }
+        let part = expand(src, total, scores, meta), multi = part.count > src.count; func piece(_ c: Clip) -> Bool { multi && c.outUs - c.inUs < c.srcDurUs }
         let caps = part.map { !$0.isPhoto && piece($0) ? Int(($0.outUs - $0.inUs) * 30 / second) : Montage.cap($0) }
         let same = prev != nil && prev!.clips.count == part.count && prev!.clips.contains(where: \.locked) && abs(prev!.totalUs - total) < 1000
         let b: [Int]
@@ -159,11 +188,16 @@ public enum Auto {
         var used: [[Int]] = [], st = [Us](repeating: 0, count: part.count)
         for (i, c) in part.enumerated() where !c.isPhoto {
             let f = scores[c.path] ?? [], lo = piece(c) ? c.inUs : 0, hi = piece(c) ? c.outUs : c.srcDurUs, slot = frameUs(b[i + 1] - b[i])
-            let w = FrameScore.windows(f.filter { $0.t >= lo && $0.t < hi }.map { var x = $0; x.t -= lo; return x }, dur: hi - lo, len: min(slot + 250_000, hi - lo), used: used)
-            st[i] = lo + w[seed == 0 ? 0 : (seed + i) % min(w.count, 4)].start; if let s = f.min(by: { abs($0.t - st[i] - slot / 2) < abs($1.t - st[i] - slot / 2) }) { used.append(s.sig) }
+            let us = FrameScore.usable(c.srcDurUs), l2 = max(lo, us.0), h2 = min(hi, us.1), fit = h2 - l2 >= slot + 500_000, x0 = fit ? l2 : lo, x1 = fit ? h2 : hi
+            let w = FrameScore.windows(f.filter { $0.t >= x0 && $0.t < x1 }.map { var x = $0; x.t -= x0; return x }, dur: x1 - x0, len: min(slot + 500_000, x1 - x0), used: used, cuts: (meta[c.path]?.cuts ?? []).map { $0 - x0 })
+            // Oldingi lavha shu videodan bo‘lsa, yangisi boshqa sahna bo‘lishi shart
+            let old = i > 0 && part[i - 1].path == c.path ? FrameScore.near(f, st[i - 1] + frameUs(b[i] - b[i - 1]))?.sig : nil
+            func apart(_ t: Us) -> Bool { guard let old, let g = FrameScore.near(f, x0 + t) else { return true }; return FrameScore.distance(old, g.sig) >= FrameScore.far }
+            var pick = w[seed == 0 ? 0 : (seed + i) % min(w.count, 4)].start; if !apart(pick) { pick = w.first { apart($0.start) }?.start ?? pick }
+            st[i] = x0 + pick; if let s = FrameScore.near(f, st[i] + slot / 2) { used.append(s.sig) }
         }
         var p = Project(name: name); p.duck = false; p.layers = prev?.layers ?? []
-        p.clips = Montage.place(part, b, trans: { let t = Montage.transition(rot(m.tr, $0)); return (t, Montage.transLen(t)) }, start: { i, _ in st[i] }).enumerated().map { i, c in
+        p.clips = Montage.place(part, b, trans: { var t = Montage.transition(rot(m.tr, $0)); if t == "none", $0 < part.count - 1, part[$0 + 1].path == part[$0].path { t = "dissolve" }; return (t, Montage.transLen(t)) }, start: { i, _ in st[i] }).enumerated().map { i, c in
             if same, prev!.clips[i].locked { return prev!.clips[i] }
             var k = c; k.id = newId(); k.filter = Montage.color(m.color); k.motion = rot(m.motion, i); k.effect = m.fx.isEmpty ? "none" : m.fx[i % m.fx.count]; k.fill = true; k.volume = hasMusic ? 0.35 : 1; k.keys = []; return k }
         return p

@@ -60,15 +60,14 @@ public enum Kesma {
 
     // MARK: Montaj
     public struct Media: Sendable {
-        public let clip: Clip, frames: [FrameScore]
-        public init(_ c: Clip, _ f: [FrameScore]) { clip = c; frames = f }
-        func focus(_ t: Us) -> Double { frames.min { abs($0.t - t) < abs($1.t - t) }?.fx ?? 0.5 }
-        func score(_ a: Us, _ l: Us) -> Double {
-            guard !frames.isEmpty else { return 0.5 }; var s = 0.0, n = 0, cut = 0
-            for (i, f) in frames.enumerated() where f.t >= a - 250_000 && f.t <= a + l + 100_000 { s += f.score; n += 1; if i > 0, f.t > a + 150_000, f.t < a + l, FrameScore.distance(frames[i - 1].sig, f.sig) > 28 { cut += 1 } }
-            return n == 0 ? frames.min { abs($0.t - a) < abs($1.t - a) }!.score : s / Double(n) - Double(cut) * 0.4
-        }
+        public let clip: Clip, frames: [FrameScore], meta: FrameScore.Meta
+        public init(_ c: Clip, _ f: [FrameScore], _ m: FrameScore.Meta = .init()) { clip = c; frames = f; meta = m }
+        func focus(_ t: Us) -> Double { FrameScore.near(frames, t)?.fx ?? 0.5 }
     }
+    /// Bitta video uzluksiz ketayotganda ham tabiiy turadigan o‘tishlar.
+    static let inner: Set<String> = ["k_flash", "k_zoom", "k_glitch", "k_burn", "k_xira", "fadewhite", "zoomin", "hblur"]
+    private struct Run { let m: Int, q0: Int, q1: Int, lo: Us, hi: Us }
+    private struct Piece { let run: Int, q0: Int; var q1: Int, tin: Us = 0, tout: Us = 0, tr = "none", sp = 1.0, ramp = "none", a: Us = 0, need: Us = 0 }
     /// Saqlangan tanlov: shablonlar, variant raqami, yozuvlar va almashtirilgan matnlar.
     public struct Pick: Equatable, Sendable {
         public var ids: [String], seed = 0, captions = true, own: [Int: String] = [:]
@@ -99,11 +98,14 @@ public enum Kesma {
     private static func at<T>(_ l: [T], _ i: Int, _ d: T) -> T { l.isEmpty ? d : l[i % l.count] }
 
     /// Bir yoki bir nechta shablon bo‘yicha rolik. O‘tish kesimning ikki tomoniga teng tushadi, kesim aniq urishda turadi.
+    /// Bitta videodan olingan lavhalar uzluksiz davom etadi: naqsh almashadi, vaqt esa sakramaydi.
     /// Musiqa va mem tovushlari ilova qatlamida qo‘shiladi.
     public static func build(_ media: [Media], _ k: Pick, name: String, ratio: Ratio = .r9_16, russian: Bool = false, keep: Project? = nil, ownBeat: Double? = nil) -> Project? {
         let ts = k.ids.compactMap(find), n = ts.count; guard n > 0, !media.isEmpty else { return nil }
         let beat = ownBeat ?? Kesma.beat(ts[0].music)?.beat ?? 0.5
-        let target = n == 1 ? ts[0].len : min(60, max(16, Double(n) * 7)), bars = max(n, Int((target / beat / 4).rounded()))
+        let target = n == 1 ? ts[0].len : min(60, max(16, Double(n) * 7)), have = media.contains { $0.clip.isPhoto } ? 1e9 : media.reduce(0.0) { $0 + Double($1.clip.srcDurUs) / 1e6 - 0.1 }
+        // Material kam bo‘lsa, rolik qisqaradi: bir joy qayta ko‘rsatilmaydi
+        let bars = max(n, have < target ? Int(have / beat / 4) : Int((target / beat / 4).rounded()))
         struct Slot { var d: Double; let g: Int, i: Int }
         var slot: [Slot] = [], segS: [Double] = [], segL: [Double] = [], pos = 0.0
         for g in 0..<n {
@@ -115,39 +117,61 @@ public enum Kesma {
             var a = 0; for i in slot.indices where slot[i].d > slot[a].d { a = i }
             let h = slot[a].d / 2; if h < 0.5 { break }; slot[a].d = h; slot.insert(Slot(d: h, g: slot[a].g, i: slot[a].i), at: a + 1)
         }
-        let mc = min(media.count, slot.count), w = (0..<mc).map { media[$0].clip.isPhoto ? 1 : min(120, max(1, Double(media[$0].clip.srcDurUs) / 1e6)).squareRoot() }, ws = w.reduce(0, +)
-        var cnt = w.map { max(1, Int($0 / ws * Double(slot.count))) }, left = slot.count - cnt.reduce(0, +), j = 0
-        while left != 0 { if left > 0 { cnt[j] += 1; left -= 1 } else if cnt[j] > 1 { cnt[j] -= 1; left += 1 }; j = (j + 1) % mc }
         var cutAt: [Us] = [0], acc = 0.0; for s in slot { acc += s.d; cutAt.append(Us((acc * beat * 1e6).rounded())) }
         func trOf(_ i: Int) -> String { i == 0 ? "none" : at(ts[slot[i].g].tr, max(0, slot[i].i - 1) + k.seed, "none") }
-        let td: [Us] = (0...slot.count).map { i in
-            guard i > 0, i < slot.count else { return 0 }; let t = trOf(i); if t == "none" { return 0 }
-            let full: Us = slow.contains(t) ? 550_000 : t.hasPrefix("k_") ? 360_000 : min(450_000, Montage.transLen(t)), v = min(full, Us(Double(min(cutAt[i] - cutAt[i - 1], cutAt[i + 1] - cutAt[i])) * 0.62)) / 2 * 2
-            return v < 90_000 ? 0 : v
-        }
-        let asp = ratio == .original ? min(2.6, max(0.4, media[0].clip.aspect)) : Double(ratio.size.w) / Double(ratio.size.h)
-        var clips: [Clip] = [], q = 0
-        for mi in 0..<mc {
-            let md = media[mi], src = md.clip; var last: Us = -99_000_000
-            for jj in 0..<cnt[mi] {
-                let sl = slot[q], t = ts[sl.g], i = sl.i, len = cutAt[q + 1] - cutAt[q] + td[q] / 2 + td[q + 1] / 2; var sp = at(t.speed, i, 1), a: Us = 0
-                if !src.isPhoto {
-                    let dur = src.srcDurUs; if Double(len) * sp > Double(dur - 60_000) { sp = min(sp, max(0.02, Double(dur - 60_000) / Double(len))) }
-                    let need = Us((Double(len) * sp).rounded()), room = max(0, dur - 40_000 - need), c = Us(cnt[mi]), b0 = room * Us(jj) / c, b1 = c == 1 ? room : room * Us(jj + 1) / c, step = max(80_000, (b1 - b0) / 9)
-                    var best = -9.0, z = b0
-                    while z <= b1 { let v = md.score(z, need) + rnd(Double(z) / 1e6 * 7 + Double(k.seed * 13 + q)) * (k.seed > 0 ? 0.32 : 0.03); if v > best { best = v; a = z }; z += step }
-                }
-                let zoom = q % 2 == 1 && Double(abs(a - last)) < max(1_200_000, Double(len) * sp * 0.8) ? 1.32 : 1; last = a
-                let fx = src.isPhoto ? 0.5 : md.focus(a + Us(Double(len) * sp / 2)), wide = max(1, src.aspect / asp) * zoom, room = 0.5 - 0.5 / wide
-                var c = src; c.id = newId(); c.inUs = a; c.outUs = a + Us((Double(len) * sp).rounded()); c.speed = sp; c.volume = 0; c.muted = false; c.fill = true; c.zoom = zoom; c.panX = -min(room, max(-room, fx - 0.5)) * wide; c.panY = 0; c.keys = []
-                c.filter = at(t.filters, i, "none"); c.filterAmount = 1; c.adjust = Adjust(); c.effect = at(t.cfx, i, "none"); c.motion = at(t.kb, i + k.seed, "none"); c.ramp = at(t.ramp, i, "none"); c.locked = false; c.audioFx = "none"; c.denoise = false
-                c.transition = q < slot.count - 1 && td[q + 1] > 0 ? trOf(q + 1) : "none"; c.transUs = td[q + 1]; c.tpl = t.look ? t.id : ""; clips.append(c); q += 1
+        func fxOf(_ i: Int) -> String { at(ts[slot[i].g].cfx, slot[i].i, "none") }
+        // Uzunroq videoga ko‘proq vaqt tegadi, lekin o‘z uzunligidan oshmaydi
+        let mc = min(media.count, slot.count), lim = (0..<mc).map { media[$0].clip.isPhoto ? 1e12 : Double(media[$0].clip.srcDurUs) - 100_000 }, w = (0..<mc).map { media[$0].clip.isPhoto ? 1 : min(120, max(1, Double(media[$0].clip.srcDurUs) / 1e6)).squareRoot() }
+        var share = [Double](repeating: 0, count: mc), open = Array(0..<mc), left = Double(cutAt.last!)
+        while !open.isEmpty { let ws = open.reduce(0.0) { $0 + w[$1] }, over = open.filter { w[$0] / ws * left > lim[$0] }; if over.isEmpty { for i in open { share[i] = w[i] / ws * left }; break }; for i in over { share[i] = lim[i]; left -= lim[i] }; open.removeAll { over.contains($0) } }
+        var first = [0], bound = share[0]
+        for q in slot.indices.dropFirst() where first.count < mc && (Double(cutAt[q] + cutAt[q + 1]) / 2 > bound || slot.count - q <= mc - first.count) { bound += share[first.count]; first.append(q) }
+        first.append(slot.count)
+        var runs: [Run] = []
+        for i in 0..<mc {
+            let md = media[i], a = first[i], b = first[i + 1], dur = md.clip.srcDurUs, len = cutAt[b] - cutAt[a]; if md.clip.isPhoto { runs.append(Run(m: i, q0: a, q1: b, lo: 0, hi: dur)); continue }
+            var us = FrameScore.usable(dur); if us.1 - us.0 <= Us(Double(len) * 1.15) + 600_000 { us = (0, max(0, dur - 40_000)) }
+            let c = max(1, min(b - a, Int(min(len / (3 * second), dur / (4 * second))))), zn = FrameScore.scenes(md.frames, md.meta.cuts, us.0, us.1, c, len / Us(c)); var q = a, done = 0
+            for (j, z) in zn.enumerated() {
+                done += z.n; let last = j == zn.count - 1; var e = last ? b : q + 1; let to = Double(cutAt[a] + len * Us(done) / Us(c))
+                while !last, e < b - (zn.count - 1 - j), Double(cutAt[e] + cutAt[e + 1]) / 2 < to { e += 1 }
+                runs.append(Run(m: i, q0: q, q1: e, lo: z.a, hi: z.b)); q = e
             }
         }
-        if ts[0].hook, media.count == 1, !media[0].clip.isPhoto, clips.count > 4 {
-            let bi = (1..<clips.count).max { media[0].score(clips[$0].inUs, clips[$0].outUs - clips[$0].inUs) < media[0].score(clips[$1].inUs, clips[$1].outUs - clips[$1].inUs) }!, a = clips[0], b = clips[bi]
-            func swap(_ c: Clip, _ o: Clip) -> Clip { var r = c; let l = c.outUs - c.inUs; r.inUs = max(0, min(o.inUs, c.srcDurUs - 20_000 - l)); r.outUs = r.inUs + l; r.panX = o.panX / o.zoom * c.zoom; return r }
-            clips[0] = swap(a, b); clips[bi] = swap(b, a)
+        // Uzluksiz lavhada kesim faqat o‘tish yoki effekt almashsa qoladi
+        var ps: [Piece] = []
+        for (ri, r) in runs.enumerated() { var seam = cutAt[r.q0]
+            for q in r.q0..<r.q1 {
+                let t = trOf(q); if q == r.q0 { ps.append(Piece(run: ri, q0: q, q1: q + 1, tr: t)); continue }
+                let on = inner.contains(t) && cutAt[q] - seam >= 1_600_000 && cutAt[r.q1] - cutAt[q] >= 800_000
+                if on || slot[q].g != slot[q - 1].g || fxOf(q) != fxOf(ps.last!.q0) { ps.append(Piece(run: ri, q0: q, q1: q + 1, tr: on ? t : "none")); if on { seam = cutAt[q] } } else { ps[ps.count - 1].q1 = q + 1 }
+            } }
+        for i in ps.indices.dropFirst() { let t = ps[i].tr; if t == "none" { continue }; let a = cutAt[ps[i - 1].q1] - cutAt[ps[i - 1].q0], b = cutAt[ps[i].q1] - cutAt[ps[i].q0], full: Us = slow.contains(t) ? 550_000 : t.hasPrefix("k_") ? 360_000 : min(450_000, Montage.transLen(t)), v = min(full, Us(Double(min(a, b)) * 0.62)) / 2 * 2
+            if v < 90_000 { ps[i].tr = "none" } else { ps[i].tin = v; ps[i - 1].tout = v } }
+        func long(_ x: Piece) -> Us { cutAt[x.q1] - cutAt[x.q0] + x.tin / 2 + x.tout / 2 }
+        var mid = [Double](repeating: 0.5, count: runs.count)
+        for (ri, r) in runs.enumerated() {
+            let l = ps.indices.filter { ps[$0].run == ri }, md = media[r.m]; if md.clip.isPhoto { for i in l { ps[i].need = long(ps[i]) }; continue }
+            // Kadri kam videoda sekinlatish yoki tezlatish tasvirni uzib-uzib ko‘rsatadi
+            if md.meta.fps >= 45 { for i in l { let sl = slot[ps[i].q0], t = ts[sl.g]; ps[i].sp = at(t.speed, sl.i, 1); ps[i].ramp = at(t.ramp, sl.i, "none") } }
+            func lay() -> Us { var p: Us = 0, top: Us = 0
+                for (j, i) in l.enumerated() { let n = long(ps[i]), d = Double(n), need = Us((d * ps[i].sp).rounded()), e0 = Us((Double(need) * KScene.ramp(ps[i].ramp, Double(ps[i].tin) / 2 / d)).rounded()); ps[i].need = need; ps[i].a = j == 0 ? 0 : max(0, p - e0)
+                    p = ps[i].a + Us((Double(need) * KScene.ramp(ps[i].ramp, (d - Double(ps[i].tout) / 2) / d)).rounded()); top = max(top, ps[i].a + need) }
+                return top }
+            var lo = r.lo, hi = r.hi, all = lay(); if all > hi - lo { lo = 0; hi = max(0, md.clip.srcDurUs - 40_000) }
+            if all > hi - lo { let f = max(0.02, Double(hi - lo - 2_000) / Double(all)); for i in l { ps[i].sp *= f }; all = lay() }
+            let room = max(0, hi - lo - all), st = max(80_000, room / 12 + 1); var best = -99.0, from = lo, z: Us = 0
+            while z <= room { let v = FrameScore.score(md.frames, md.meta.cuts, lo + z, all) + rnd(Double(z) / 1e6 * 7 + Double(k.seed * 13 + r.q0)) * (k.seed > 0 ? 0.32 : 0.03); if v > best { best = v; from = lo + z }; z += st }
+            for i in l { ps[i].a += from }; mid[ri] = l.reduce(0.0) { $0 + md.focus(ps[$1].a + ps[$1].need / 2) } / Double(l.count)
+        }
+        let asp = ratio == .original ? min(2.6, max(0.4, media[0].clip.aspect)) : Double(ratio.size.w) / Double(ratio.size.h)
+        let clips = ps.indices.map { j -> Clip in
+            let x = ps[j], sl = slot[x.q0], t = ts[sl.g], i = sl.i, src = media[runs[x.run].m].clip, l = ps.indices.filter { ps[$0].run == x.run }, wide = max(1, src.aspect / asp), room = 0.5 - 0.5 / wide, kb = at(t.kb, i + k.seed, "none"), nx = j + 1 < ps.count ? ps[j + 1] : nil
+            var c = src; c.id = newId(); c.inUs = x.a; c.outUs = x.a + x.need; c.speed = x.sp; c.volume = 0; c.muted = false; c.fill = true; c.zoom = 1; c.panX = -min(room, max(-room, mid[x.run] - 0.5)) * wide; c.panY = 0; c.keys = []
+            c.filter = at(t.filters, i, "none"); c.filterAmount = 1; c.adjust = Adjust(); c.effect = at(t.cfx, i, "none"); c.ramp = x.ramp; c.locked = false; c.audioFx = "none"; c.denoise = false
+            // Bir manba bir necha bo‘lakda kelsa, kattalashish chegarada sakramasin
+            c.motion = l.count == 1 ? kb : src.isPhoto && kb != "none" ? (l.firstIndex(of: j)! % 2 == 0 ? "k_in" : "k_out") : "none"
+            c.transition = (nx?.tin ?? 0) > 0 ? nx!.tr : "none"; c.transUs = nx?.tin ?? 0; c.tpl = t.look ? t.id : ""; return c
         }
         let tot = cutAt.last!; func bt(_ x: Double) -> Us { Us((x * beat * 1e6).rounded()) }; var ls: [Layer] = [], no = 0
         for g in 0..<n {

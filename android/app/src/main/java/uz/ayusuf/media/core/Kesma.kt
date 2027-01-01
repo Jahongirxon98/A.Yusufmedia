@@ -81,15 +81,11 @@ object Kesma {
     }
 
     // ---------- Montaj ----------
-    class Media(val clip: Clip, val frames: List<Analyzer.Frame>) {
+    class Media(val clip: Clip, val frames: List<Analyzer.Frame>, val meta: Analyzer.Meta = Analyzer.Meta(fps = 60f)) {
         fun focus(t: Long) = frames.minByOrNull { abs(it.t - t) }?.fx ?: .5f
-        /** Lavha bali: o‘rtacha ball; ichida sahna almashsa kamayadi. */
-        fun score(a: Long, l: Long): Float {
-            if (frames.isEmpty()) return .5f; var s = 0f; var n = 0; var cut = 0
-            for (i in frames.indices) { val f = frames[i]; if (f.t >= a - 250_000 && f.t <= a + l + 100_000) { s += f.score; n++; if (i > 0 && f.t > a + 150_000 && f.t < a + l && Analyzer.distance(frames[i - 1].sig, f.sig) > 28) cut++ } }
-            return if (n == 0) frames.minBy { abs(it.t - a) }.score else s / n - cut * .4f
-        }
     }
+    /** Bitta video uzluksiz ketayotganda ham tabiiy turadigan o‘tishlar. Surish va parda kabilar bir xil tasvirni ikki marta ko‘rsatadi. */
+    private val INNER = setOf("flash", "zoom", "glitch", "burn", "xira").map { P + it }.toSet() + setOf("fadewhite", "zoomin", "hblur")
     private val SLOW = setOf("fade", "qora", "burn", "wipe", "iris", "yurak", "soat", "yulduz", "mozaika", "romb", "xira", "tolqin").map { P + it }.toSet()
     private fun rnd(x: Double) = Bezak.rnd(x)
     private fun <T> at(l: List<T>, i: Int, d: T) = if (l.isEmpty()) d else l[i % l.size]
@@ -110,6 +106,7 @@ object Kesma {
     /**
      * Bir yoki bir nechta shablon bo‘yicha rolik yasaydi. Har bir shablon o‘z taktlarini o‘z naqshi bilan kesadi.
      * O‘tish kesim nuqtasining ikki tomoniga teng tushadi, shuning uchun kesim aniq urishda turadi.
+     * Bitta videodan olingan lavhalar uzluksiz davom etadi: naqsh almashadi, vaqt esa sakramaydi. Yangi joyga faqat sahnasi boshqa bo‘lsa o‘tiladi.
      */
     fun build(ctx: Context?, pid: String, name: String, media: List<Media>, k: Pick, ratio: Ratio = Ratio.R9_16, keep: Project? = null, maxUs: Long = 0): Project {
         val ts = k.ids.mapNotNull(::find); require(ts.isNotEmpty() && media.isNotEmpty()); val n = ts.size
@@ -117,7 +114,9 @@ object Kesma {
         val m = if (own != null) null else Music.find(ts[0].music)
         val beat = own?.let { val b = Beats.onTimeline(it); if (b.size > 4) ((b.last() - b.first()).toDouble() / (b.size - 1) / 1e6).let { v -> var q = v; while (q < .3) q *= 2; while (q > .9) q /= 2; q } else .5 } ?: m?.let { it.beatUs / 1e6 } ?: .5
         val target = (if (n == 1) ts[0].len else min(60.0, max(16.0, n * 7.0))).let { if (maxUs > 0) min(it, maxUs / 1e6) else it }
-        val bars = max(n, (target / beat / 4).roundToInt())
+        // Material kam bo‘lsa, rolik qisqaradi: bir joy qayta ko‘rsatilmaydi
+        val have = if (media.any { it.clip.isPhoto }) 1e9 else media.sumOf { it.clip.srcDurUs / 1e6 - .1 }
+        val bars = max(n, if (have < target) (have / beat / 4).toInt() else (target / beat / 4).roundToInt())
         class Slot(var d: Double, val g: Int, val i: Int)
         val slot = ArrayList<Slot>(); val segS = DoubleArray(n); val segL = DoubleArray(n); var pos = 0.0
         for (g in 0 until n) {
@@ -126,38 +125,61 @@ object Kesma {
             pos += l
         }
         while (slot.size < media.size && slot.size < 160) { val a = slot.maxBy { it.d }; val h = a.d / 2; if (h < .5) break; a.d = h; slot.add(slot.indexOf(a) + 1, Slot(h, a.g, a.i)) }
-        // Uzunroq videolarga ko‘proq lavha tegadi
-        val mc = min(media.size, slot.size); val w = DoubleArray(mc) { if (media[it].clip.isPhoto) 1.0 else sqrt((media[it].clip.srcDurUs / 1e6).coerceIn(1.0, 120.0)) }; val ws = w.sum()
-        val cnt = IntArray(mc) { max(1, (w[it] / ws * slot.size).toInt()) }; var left = slot.size - cnt.sum(); var j = 0
-        while (left != 0) { if (left > 0) { cnt[j]++; left-- } else if (cnt[j] > 1) { cnt[j]--; left++ }; j = (j + 1) % mc }
-        // Kesim nuqtalari va o‘tish uzunliklari (mikrosoniya)
         val cutAt = LongArray(slot.size + 1); var acc = 0.0; for (i in slot.indices) { acc += slot[i].d; cutAt[i + 1] = (acc * beat * 1e6).roundToLong() }
         fun trOf(i: Int): String { val q = slot[i]; return if (i == 0) "none" else at(ts[q.g].tr, max(0, q.i - 1) + k.seed, "none") }
-        val td = LongArray(slot.size + 1) { i -> if (i == 0 || i == slot.size) 0 else { val t = trOf(i); if (t == "none") 0 else { val a = cutAt[i] - cutAt[i - 1]; val b = cutAt[i + 1] - cutAt[i]; (min(if (t in SLOW) 550_000L else if (isK(t)) 360_000L else Templates.transLen(t, 0).coerceAtMost(450_000), (min(a, b) * .62).toLong()) / 2 * 2).let { v -> if (v < 90_000) 0 else v } } } }
-        val asp = ratio.let { if (it == Ratio.ORIGINAL) media[0].clip.aspect.coerceIn(.4f, 2.6f) else it.w.toFloat() / it.h }
-        val clips = ArrayList<Clip>(); val rawIn = ArrayList<Long>(); var q = 0
-        for (mi in 0 until mc) {
-            val md = media[mi]; val src = md.clip; var last = -99_000_000L
-            for (jj in 0 until cnt[mi]) {
-                val sl = slot[q]; val t = ts[sl.g]; val i = sl.i; val len = cutAt[q + 1] - cutAt[q] + td[q] / 2 + td[q + 1] / 2; var sp = at(t.speed, i, 1.0); var a = 0L
-                if (!src.isPhoto) {
-                    val dur = src.srcDurUs; if (len * sp > dur - 60_000) sp = ((dur - 60_000).toDouble() / len).coerceIn(.02, sp); val need = (len * sp).roundToLong(); val room = max(0, dur - 40_000 - need)
-                    val b0 = room * jj / cnt[mi]; val b1 = if (cnt[mi] == 1) room else room * (jj + 1) / cnt[mi]; val step = max(80_000L, (b1 - b0) / 9); var best = -9.0; var z = b0
-                    while (z <= b1) { val v = md.score(z, need) + rnd(z / 1e6 * 7 + k.seed * 13 + q) * (if (k.seed > 0) .32 else .03); if (v > best) { best = v; a = z }; z += step }
-                }
-                // Bir joy ketma-ket kelsa, ikkinchisi yaqinroq olinadi
-                val zoom = if (q % 2 == 1 && abs(a - last) < max(1_200_000.0, len * sp * .8)) 1.32f else 1f; last = a
-                val fx = if (src.isPhoto) .5f else md.focus(a + (len * sp / 2).toLong()); val sa = src.aspect; val wide = max(1f, sa / asp) * zoom; val roomX = .5f - .5f / wide
-                clips += Clip(path = src.path, name = src.name, isPhoto = src.isPhoto, srcDurUs = src.srcDurUs, hasAudio = src.hasAudio, width = src.width, height = src.height, hdr = src.hdr, origPath = src.origPath, origIn = src.origIn, origOut = src.origOut, rotate = src.rotate, flipH = src.flipH, flipV = src.flipV, cropL = src.cropL, cropT = src.cropT, cropR = src.cropR, cropB = src.cropB,
-                    inUs = a, outUs = a + (len * sp).roundToLong(), speed = sp.toFloat(), volume = 0f, fill = true, zoom = zoom, panX = -(fx - .5f).coerceIn(-roomX, roomX) * wide, filter = at(t.filters, i, "none"), effect = at(t.cfx, i, "none"), motion = at(t.kb, i + k.seed, "none"),
-                    ramp = at(t.ramp, i, "none"), transition = if (q < slot.lastIndex && td[q + 1] > 0) trOf(q + 1) else "none", transUs = td[q + 1], tpl = if (t.look) t.id else "")
-                q++
+        fun fxOf(i: Int) = at(ts[slot[i].g].cfx, slot[i].i, "none")
+        // Uzunroq videoga ko‘proq vaqt tegadi, lekin o‘z uzunligidan oshmaydi
+        val mc = min(media.size, slot.size); val lim = DoubleArray(mc) { if (media[it].clip.isPhoto) 1e12 else media[it].clip.srcDurUs - 100_000.0 }; val w = DoubleArray(mc) { if (media[it].clip.isPhoto) 1.0 else sqrt((media[it].clip.srcDurUs / 1e6).coerceIn(1.0, 120.0)) }
+        val share = DoubleArray(mc); val open = (0 until mc).toMutableSet(); var left = cutAt.last().toDouble()
+        while (open.isNotEmpty()) { val ws = open.sumOf { w[it] }; val over = open.filter { w[it] / ws * left > lim[it] }; if (over.isEmpty()) { for (i in open) share[i] = w[i] / ws * left; break }; for (i in over) { share[i] = lim[i]; left -= lim[i]; open -= i } }
+        val first = IntArray(mc + 1); var mi = 0; var bound = share[0]
+        for (q in 1 until slot.size) if (mi < mc - 1 && ((cutAt[q] + cutAt[q + 1]) / 2.0 > bound || slot.size - q <= mc - 1 - mi)) { mi++; first[mi] = q; bound += share[mi] }
+        first[mc] = slot.size
+        /** Bir manbadan uzluksiz olinadigan lavhalar. */
+        class Run(val m: Int, val q0: Int, val q1: Int, val lo: Long, val hi: Long)
+        class Piece(val run: Run, val q0: Int, var q1: Int) { var tin = 0L; var tout = 0L; var tr = "none"; var sp = 1.0; var ramp = "none"; var a = 0L; var need = 0L; val len get() = cutAt[q1] - cutAt[q0] + tin / 2 + tout / 2 }
+        val runs = ArrayList<Run>()
+        for (i in 0 until mc) {
+            val md = media[i]; val a = first[i]; val b = first[i + 1]; val dur = md.clip.srcDurUs; val len = cutAt[b] - cutAt[a]
+            if (md.clip.isPhoto) { runs += Run(i, a, b, 0, dur); continue }
+            val us = Analyzer.usable(dur).let { if (it.last - it.first > len * 1.15 + 600_000) it else 0L..max(0, dur - 40_000) }
+            val c = min(b - a, min(len / (3 * US), dur / (4 * US)).toInt()).coerceAtLeast(1); val zn = Analyzer.scenes(md.frames, md.meta.cuts, us.first, us.last, c, len / c); var q = a; var done = 0
+            for ((j, z) in zn.withIndex()) {
+                done += z.n; var e = if (j == zn.lastIndex) b else q + 1; val to = cutAt[a] + len * done / c
+                while (j < zn.lastIndex && e < b - (zn.size - 1 - j) && (cutAt[e] + cutAt[e + 1]) / 2 < to) e++
+                runs += Run(i, q, e, z.a, z.b); q = e
             }
         }
-        if (ts[0].hook && media.size == 1 && !media[0].clip.isPhoto && clips.size > 4) { // eng kuchli lahzadan boshlanadi
-            val bi = (1 until clips.size).maxBy { media[0].score(clips[it].inUs, clips[it].outUs - clips[it].inUs) }; val a = clips[0]; val b = clips[bi]
-            fun swap(c: Clip, o: Clip) = (o.inUs.coerceAtMost(c.srcDurUs - 20_000 - (c.outUs - c.inUs)).coerceAtLeast(0)).let { c.copy(inUs = it, outUs = it + c.outUs - c.inUs, panX = o.panX / o.zoom * c.zoom) }
-            clips[0] = swap(a, b); clips[bi] = swap(b, a)
+        // Uzluksiz lavhada kesim faqat o‘tish yoki effekt almashsa qoladi
+        val ps = ArrayList<Piece>()
+        for (r in runs) { var seam = cutAt[r.q0]
+            for (q in r.q0 until r.q1) {
+                val t = trOf(q); if (q == r.q0) { ps += Piece(r, q, q + 1).also { it.tr = t }; continue }
+                val on = t in INNER && cutAt[q] - seam >= 1_600_000 && cutAt[r.q1] - cutAt[q] >= 800_000; val z = ps.last()
+                if (on || slot[q].g != slot[q - 1].g || fxOf(q) != fxOf(z.q0)) { ps += Piece(r, q, q + 1).also { it.tr = if (on) t else "none" }; if (on) seam = cutAt[q] } else z.q1 = q + 1
+            } }
+        for (i in 1 until ps.size) { val t = ps[i].tr; if (t == "none") continue; val a = cutAt[ps[i - 1].q1] - cutAt[ps[i - 1].q0]; val b = cutAt[ps[i].q1] - cutAt[ps[i].q0]
+            val v = min(if (t in SLOW) 550_000L else if (isK(t)) 360_000L else Templates.transLen(t, 0).coerceAtMost(450_000), (min(a, b) * .62).toLong()) / 2 * 2; if (v < 90_000) ps[i].tr = "none" else { ps[i].tin = v; ps[i - 1].tout = v } }
+        for ((r, l) in ps.groupBy { it.run }) {
+            val md = media[r.m]; if (md.clip.isPhoto) { for (x in l) x.need = x.len; continue }
+            // Kadri kam videoda sekinlatish yoki tezlatish tasvirni uzib-uzib ko‘rsatadi
+            for (x in l) { val t = ts[slot[x.q0].g]; val i = slot[x.q0].i; if (md.meta.fps >= 45) { x.sp = at(t.speed, i, 1.0); x.ramp = at(t.ramp, i, "none") } }
+            fun lay(): Long { var p = 0L; for ((i, x) in l.withIndex()) { x.need = (x.len * x.sp).roundToLong(); val e0 = (x.need * Scene.ramp(x.ramp, x.tin / 2.0 / x.len)).roundToLong(); x.a = if (i == 0) 0 else max(0, p - e0); p = x.a + (x.need * Scene.ramp(x.ramp, (x.len - x.tout / 2.0) / x.len)).roundToLong() }; return l.maxOf { it.a + it.need } }
+            var lo = r.lo; var hi = r.hi; var all = lay(); if (all > hi - lo) { lo = 0; hi = max(0, md.clip.srcDurUs - 40_000) }
+            if (all > hi - lo) { val f = max(.02, (hi - lo - 2_000).toDouble() / all); for (x in l) x.sp *= f; all = lay() }
+            val room = max(0, hi - lo - all); val st = max(80_000L, room / 12 + 1); var best = -99.0; var at0 = lo; var z = 0L
+            while (z <= room) { val v = Analyzer.score(md.frames, md.meta.cuts, lo + z, all) + rnd(z / 1e6 * 7 + k.seed * 13 + r.q0) * (if (k.seed > 0) .32 else .03); if (v > best) { best = v; at0 = lo + z }; z += st }
+            for (x in l) x.a += at0
+        }
+        val asp = ratio.let { if (it == Ratio.ORIGINAL) media[0].clip.aspect.coerceIn(.4f, 2.6f) else it.w.toFloat() / it.h }
+        val inRun = ps.groupBy { it.run }; val mid = inRun.mapValues { (r, l) -> if (media[r.m].clip.isPhoto) .5f else l.map { media[r.m].focus(it.a + it.need / 2) }.average().toFloat() }
+        val clips = ps.mapIndexed { j, x ->
+            val sl = slot[x.q0]; val t = ts[sl.g]; val i = sl.i; val src = media[x.run.m].clip; val l = inRun[x.run]!!; val wide = max(1f, src.aspect / asp); val roomX = .5f - .5f / wide; val kb = at(t.kb, i + k.seed, "none")
+            // Bir manba bir necha bo‘lakda kelsa, kattalashish chegarada sakramasin
+            val mo = if (l.size == 1) kb else if (src.isPhoto && kb != "none") (if (l.indexOf(x) % 2 == 0) "k_in" else "k_out") else "none"; val nx = ps.getOrNull(j + 1)
+            Clip(path = src.path, name = src.name, isPhoto = src.isPhoto, srcDurUs = src.srcDurUs, hasAudio = src.hasAudio, width = src.width, height = src.height, hdr = src.hdr, origPath = src.origPath, origIn = src.origIn, origOut = src.origOut, rotate = src.rotate, flipH = src.flipH, flipV = src.flipV, cropL = src.cropL, cropT = src.cropT, cropR = src.cropR, cropB = src.cropB,
+                inUs = x.a, outUs = x.a + x.need, speed = x.sp.toFloat(), volume = 0f, fill = true, panX = -(mid[x.run]!! - .5f).coerceIn(-roomX, roomX) * wide, filter = at(t.filters, i, "none"), effect = at(t.cfx, i, "none"), motion = mo,
+                ramp = x.ramp, transition = if (nx != null && nx.tin > 0) nx.tr else "none", transUs = nx?.tin ?: 0, tpl = if (t.look) t.id else "")
         }
         val tot = cutAt.last(); val ls = ArrayList<Layer>(); var no = 0; val au = ArrayList<AudioTrack>(); fun bt(x: Double) = (x * beat * 1e6).roundToLong()
         for (g in 0 until n) {
@@ -177,7 +199,7 @@ object Kesma {
 
     /** Loyihadagi kliplardan manba fayllarni tanlangan tartibida yig‘adi. */
     fun sources(p: Project): List<Clip> = p.clips.distinctBy { it.path }.map { it.copy(inUs = 0, outUs = it.srcDurUs, speed = 1f) }
-    suspend fun media(tmp: File, src: List<Clip>, on: (Int) -> Unit = {}): List<Media> { src.forEach { if (!it.isPhoto) Analyzer.start(tmp, it) }; return src.mapIndexed { i, c -> on(i); Media(c, if (c.isPhoto) emptyList() else runCatching { Analyzer.analyze(tmp, c) }.getOrDefault(emptyList())) } }
+    suspend fun media(tmp: File, src: List<Clip>, on: (Int) -> Unit = {}): List<Media> { src.forEach { if (!it.isPhoto) Analyzer.start(tmp, it) }; return src.mapIndexed { i, c -> on(i); Media(c, if (c.isPhoto) emptyList() else runCatching { Analyzer.analyze(tmp, c) }.getOrDefault(emptyList()), if (c.isPhoto) Analyzer.Meta() else Analyzer.meta(c.path)) } }
 
     // ---------- Yozuv ----------
     fun txt(l: Layer, a: Long, b: Long): Bezak.Txt = Bezak.Txt().apply { s = if (l.caps) l.text.uppercase() else l.text; style = l.kst; anim = if (isK(l.textAnim)) l.textAnim.drop(2) else if (l.textAnim == "typewriter") "type" else "none"; x = l.cx; y = l.cy; size = l.scale * .065f; rot = (l.rotation * PI / 180).toFloat(); color = l.color; t0 = a / 1e6; t1 = b / 1e6; beat = l.beat.toDouble() }

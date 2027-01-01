@@ -176,7 +176,7 @@ object Store {
         val f = proxyFor(path); if (f.exists()) return@withContext
         val t = File(f.path + ".tmp.mp4")
         try {
-            Ff.run(listOf("-y", "-i", path, "-map", "0:v:0", "-map", "0:a:0?", "-vf", "scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)'," + (if (hdr) Exporter.HDR else "format=yuv420p"),
+            Ff.run(listOf("-y", "-i", path, "-map", "0:v:0", "-map", "0:a:0?", "-vf", if (hdr) Exporter.hdr("'if(gt(iw,ih),-2,720)'", "'if(gt(iw,ih),720,-2)'") else "scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)',format=yuv420p",
                 "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-g", "15", "-c:a", "aac", "-b:a", "128k", t.path)); t.renameTo(f)
         } catch (e: FfError) { /* asl fayl bilan ko‘riladi */ } finally { t.delete() }
     }

@@ -100,7 +100,7 @@ final class Library {
         var r: [Kesma.Media] = []
         for (i, c) in l.enumerated() {
             on(Double(i) / Double(l.count), tr("Eng yaxshi joylar tanlanmoqda \(i + 1)/\(l.count)", "Выбираем лучшие места \(i + 1)/\(l.count)"))
-            r.append(Kesma.Media(c, c.isPhoto ? [] : await Analyzer.shared.scores(Media.url(pid, c.path), c.srcDurUs)))
+            r.append(Kesma.Media(c, c.isPhoto ? [] : await Analyzer.shared.scores(Media.url(pid, c.path), c.srcDurUs), c.isPhoto ? .init() : await Analyzer.shared.meta(Media.url(pid, c.path))))
         }
         return r
     }

@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Yadro sinovlari
-        run: cd ios/AYCore && swift test 2>&1 | tail -20
+        run: set -o pipefail; cd ios/AYCore && swift test 2>&1 | tail -20
       - name: Yig'ish (iPhone uchun, imzosiz)
         run: |
           cd ios && set -o pipefail

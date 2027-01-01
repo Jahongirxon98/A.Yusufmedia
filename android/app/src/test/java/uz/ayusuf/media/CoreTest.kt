@@ -213,6 +213,21 @@ class CoreTest {
         assertEquals(Kesma.Pick(listOf("a", "b"), 3, false).json(), Kesma.Pick.of(Kesma.Pick(listOf("a", "b"), 3, false).json())!!.json())
         for (i in 0..20) for (k in listOf("in", "out", "hero", "none")) { val x = i / 20.0; assertTrue(Scene.ramp(k, x) <= Scene.ramp(k, x + .05) + 1e-9) }; assertEquals(1.0, Scene.ramp("hero", 1.0), 1e-9)
     }
+    /** Bitta sahnali videodan shablon yasalganda vaqt hech qayerda sakramasligi kerak. */
+    @Test fun uzluksiz() {
+        fun src(c: Clip, lt: Long) = c.inUs + ((c.outUs - c.inUs) * Scene.ramp(c.ramp, lt.toDouble() / c.durUs)).toLong()
+        var cuts = 0
+        val same = List(14) { Analyzer.Frame(3 * US * it, 120f, 10f, 5f, IntArray(64) { q -> q }, .3f).also { f -> f.score = (it % 5) / 5f } }
+        for (d in listOf(9 * US, 42 * US)) for (fps in listOf(30f, 60f)) { val md = listOf(Kesma.Media(Clip(path = "/v.mp4", srcDurUs = d, width = 1920, height = 1080), same.filter { it.t < d }, Analyzer.Meta(fps = fps)))
+            for (r in Templates.all) for (seed in 0..2) { val p = Kesma.build(null, "t", "t", md, Kesma.Pick(listOf(r.id), seed)); assertTrue("${r.id} uzun ${p.totalUs}", p.totalUs <= d + 500_000 || d < 10 * US && p.totalUs <= 12 * US)
+                for (i in 1 until p.segs.size) { val a = p.segs[i - 1]; val b = p.segs[i]; val t = b.startUs + a.overlapUs / 2; val j = src(b.clip, t - b.startUs) - src(a.clip, t - a.startUs); cuts++; assertTrue("${r.id} $seed $i sakrash $j", kotlin.math.abs(j) < 20_000) }
+                if (fps < 45) assertTrue(r.id, p.clips.all { it.speed in .6f..1.01f && it.ramp == "none" }) } }
+        assertTrue("$cuts", cuts > 500)
+        assertEquals(listOf(2_400_000L), Sampler.breaks(listOf(0L, 1 * US, 2 * US, 2_400_000L, 3_400_000L, 4_400_000L, 5_400_000L)))
+        // Avtomontaj: o‘xshash joylardan kesilmaydi, boshqa sahnaga esa o‘tiladi
+        assertEquals(1, Analyzer.scenes(same, emptyList(), 0, 42 * US, 6, 4 * US).size)
+        val two = same.map { f -> if (f.t < 21 * US) f else Analyzer.Frame(f.t, 120f, 10f, 5f, IntArray(64) { q -> if (q % 2 == 0) 250 else 0 }, .5f) }; assertEquals(2, Analyzer.scenes(two, emptyList(), 0, 42 * US, 6, 4 * US).size)
+    }
     @Test fun sahna() {
         val p = Kesma.build(null, "t", "t", listOf(Kesma.Media(Clip(path = "/v.mp4", srcDurUs = 20 * US, width = 1920, height = 1080), emptyList())), Kesma.Pick(listOf("k_neon"))); var two = 0
         for (t in 0..p.totalUs step 33_333) { val s = Scene.at(p, t, 270, 480)!!; if (s.b != null) two++; assertTrue(s.a.srcUs in 0..20 * US); assertTrue(s.frame.pr in 0f..1f) }; assertTrue(two > 10)
